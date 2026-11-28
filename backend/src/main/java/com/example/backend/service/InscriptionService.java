@@ -6,7 +6,6 @@ import com.example.backend.entity.EvenementInscription;
 import com.example.backend.entity.EvenementInscriptionId;
 import com.example.backend.entity.PostEvenement;
 import com.example.backend.entity.StatutInscription;
-import com.example.backend.entity.StatutPost;
 import com.example.backend.entity.StatutUser;
 import com.example.backend.entity.User;
 import com.example.backend.repository.EvenementInscriptionRepository;
@@ -121,7 +120,7 @@ public class InscriptionService {
     }
 
     private void verifierEvenementOuvert(PostEvenement evenement) {
-        if (evenement.getStatut() != StatutPost.PUBLIE || !evenement.getDateEvenement().isAfter(LocalDateTime.now())) {
+        if (!evenement.inscriptionsOuvertes()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Les inscriptions à cet événement sont fermées");
         }
     }

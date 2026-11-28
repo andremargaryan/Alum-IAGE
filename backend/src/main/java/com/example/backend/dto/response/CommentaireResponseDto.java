@@ -1,10 +1,12 @@
 package com.example.backend.dto.response;
 
+import com.example.backend.config.Horaires;
+
 import com.example.backend.entity.Commentaire;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Getter
 @AllArgsConstructor
@@ -16,7 +18,7 @@ public class CommentaireResponseDto {
     private String auteurNom;
     private String auteurPrenom;
     private String texte;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public static CommentaireResponseDto from(Commentaire commentaire) {
         return new CommentaireResponseDto(
@@ -26,7 +28,7 @@ public class CommentaireResponseDto {
                 commentaire.getUser().getNom(),
                 commentaire.getUser().getPrenom(),
                 commentaire.getTexte(),
-                commentaire.getCreatedAt()
+                Horaires.instantUtc(commentaire.getCreatedAt())
         );
     }
 }

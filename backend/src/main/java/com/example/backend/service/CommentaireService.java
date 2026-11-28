@@ -6,6 +6,7 @@ import com.example.backend.entity.Commentaire;
 import com.example.backend.entity.Post;
 import com.example.backend.entity.StatutPost;
 import com.example.backend.entity.StatutUser;
+import com.example.backend.entity.TypePost;
 import com.example.backend.entity.User;
 import com.example.backend.repository.CommentaireRepository;
 import com.example.backend.repository.PostRepository;
@@ -25,6 +26,7 @@ public class CommentaireService {
     private final CommentaireRepository commentaireRepository;
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     // Ajouter un commentaire sur un post (Forum ou Événement)
     @Transactional
@@ -38,6 +40,9 @@ public class CommentaireService {
         commentaire.setTexte(dto.getTexte().trim());
 
         Commentaire enregistre = commentaireRepository.save(commentaire);
+        if (post.getCategorie().getTypePost() == TypePost.FORUM) {
+            notificationService.notifierNouveauCommentaire(post, auteur);
+        }
         return CommentaireResponseDto.from(enregistre);
     }
 

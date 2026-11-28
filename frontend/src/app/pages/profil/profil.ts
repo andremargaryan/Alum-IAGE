@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Avatar } from '../../composants/avatar/avatar';
 import { Experience, Utilisateur } from '../../modeles/utilisateur';
 import { initiales, messageErreur, teinteAvatar } from '../../outils/format';
+import { NotificationService } from '../../services/notification.service';
 import { SessionService } from '../../services/session.service';
 import { UtilisateurService } from '../../services/utilisateur.service';
 import { FormationsProfil } from './formations-profil';
@@ -18,6 +19,7 @@ export class Profil implements OnInit {
   private fb = inject(FormBuilder);
   private session = inject(SessionService);
   private utilisateurService = inject(UtilisateurService);
+  private notificationService = inject(NotificationService);
 
   profil = signal<Utilisateur | null>(null);
   erreur = signal(false);
@@ -28,6 +30,9 @@ export class Profil implements OnInit {
   envoiEnCours = signal(false);
   erreurAjout = signal('');
   experienceAjoutee = signal(false);
+  notificationsActives = signal<boolean | null>(null);
+  preferencesEnCours = signal(false);
+  erreurPreferences = signal('');
 
   experiencesTriees = computed(() =>
     [...this.experiences()].sort((a, b) => b.anneeDebut - a.anneeDebut),
@@ -62,6 +67,40 @@ export class Profil implements OnInit {
       error: () => this.erreur.set(true),
     });
     this.chargerExperiences(utilisateur.userId);
+    this.chargerPreferences();
+  }
+
+  chargerPreferences(): void {
+    this.preferencesEnCours.set(true);
+    this.erreurPreferences.set('');
+    this.notificationService.preferences().subscribe({
+      next: (preferences) => {
+        this.notificationsActives.set(preferences.notificationsActives);
+        this.preferencesEnCours.set(false);
+      },
+      error: (erreur) => {
+        this.erreurPreferences.set(messageErreur(erreur, 'Impossible de charger les préférences.'));
+        this.preferencesEnCours.set(false);
+      },
+    });
+  }
+
+  basculerNotifications(): void {
+    const actives = this.notificationsActives();
+    if (actives === null || this.preferencesEnCours()) return;
+
+    this.preferencesEnCours.set(true);
+    this.erreurPreferences.set('');
+    this.notificationService.modifierPreferences(!actives).subscribe({
+      next: (preferences) => {
+        this.notificationsActives.set(preferences.notificationsActives);
+        this.preferencesEnCours.set(false);
+      },
+      error: (erreur) => {
+        this.erreurPreferences.set(messageErreur(erreur, 'Impossible de modifier les préférences.'));
+        this.preferencesEnCours.set(false);
+      },
+    });
   }
 
   chargerExperiences(userId: number): void {

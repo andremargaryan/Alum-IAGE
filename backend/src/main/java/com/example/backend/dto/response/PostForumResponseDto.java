@@ -1,11 +1,13 @@
 package com.example.backend.dto.response;
 
+import com.example.backend.config.Horaires;
+
 import com.example.backend.entity.PostForum;
 import com.example.backend.entity.StatutPost;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 // Ce que l'API renvoie pour un sujet de forum.
 @Data
@@ -19,7 +21,7 @@ public class PostForumResponseDto {
     private StatutPost statut;
     private Integer auteurId;
     private String auteurNom;               // "Hugo Dubois"
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     // Calculés à partir de la table post_like (jamais stockés en base)
     private long nombreLikes;
@@ -36,7 +38,7 @@ public class PostForumResponseDto {
         dto.setStatut(post.getStatut());
         dto.setAuteurId(post.getUser().getId());
         dto.setAuteurNom(post.getUser().getPrenom() + " " + post.getUser().getNom());
-        dto.setCreatedAt(post.getCreatedAt());
+        dto.setCreatedAt(Horaires.instantUtc(post.getCreatedAt()));
         dto.setNombreLikes(nombreLikes);
         dto.setLikeParMoi(likeParMoi);
         return dto;

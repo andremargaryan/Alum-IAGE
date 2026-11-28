@@ -3,6 +3,8 @@
 --  Mot de passe de tous les comptes : "password" (hash BCrypt, compatible Spring Security)
 -- =====================================================================
 SET NAMES utf8mb4;   -- les fichiers sont en UTF-8 : sans cette ligne, les accents sont mal lus
+-- Les dates de création par défaut du jeu de démo sont stockées en UTC.
+SET time_zone = '+00:00';
 USE alumni;
 
 INSERT INTO users (user_id, prenom, nom, date_naissance, email, mot_de_passe, role, statut, ville, deleted_at) VALUES

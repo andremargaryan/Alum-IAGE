@@ -4,6 +4,8 @@ import com.example.backend.dto.request.ExperienceDto;
 import com.example.backend.dto.request.FormationDto;
 import com.example.backend.dto.response.ExperienceResponseDto;
 import com.example.backend.dto.response.FormationResponseDto;
+import com.example.backend.security.JwtInterceptor;
+import com.example.backend.security.UtilisateurConnecte;
 import com.example.backend.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,9 +24,10 @@ public class ProfileController {
 
     @PostMapping("/experiences")
     @ResponseStatus(HttpStatus.CREATED)                       // 201
-    public ExperienceResponseDto addExperience(@PathVariable("userId") Integer userId,
+    public ExperienceResponseDto addExperience(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+                                               @PathVariable("userId") Integer userId,
                                                @RequestBody ExperienceDto dto) {
-        return profileService.addExperience(userId, dto);
+        return profileService.addExperience(moi.userId(), userId, dto);
     }
 
     @GetMapping("/experiences")                               // 200
@@ -34,9 +37,10 @@ public class ProfileController {
 
     @PostMapping("/formations")
     @ResponseStatus(HttpStatus.CREATED)                       // 201
-    public FormationResponseDto addFormation(@PathVariable("userId") Integer userId,
+    public FormationResponseDto addFormation(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+                                             @PathVariable("userId") Integer userId,
                                              @RequestBody FormationDto dto) {
-        return profileService.addFormation(userId, dto);
+        return profileService.addFormation(moi.userId(), userId, dto);
     }
 
     @GetMapping("/formations")                                // 200

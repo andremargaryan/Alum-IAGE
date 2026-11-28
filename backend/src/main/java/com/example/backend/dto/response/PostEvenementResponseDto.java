@@ -1,10 +1,13 @@
 package com.example.backend.dto.response;
 
+import com.example.backend.config.Horaires;
+
 import com.example.backend.entity.PostEvenement;
 import com.example.backend.entity.StatutPost;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 // Ce que l'API renvoie pour un événement, avec la jauge de remplissage calculée.
@@ -22,7 +25,8 @@ public class PostEvenementResponseDto {
     private LocalDateTime dateEvenement;
     private String lieu;
     private String adresse;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
+    private boolean inscriptionsOuvertes;
 
     // Jauge (calculée, jamais stockée en base)
     private Integer capaciteMax;            // null = illimité
@@ -46,7 +50,8 @@ public class PostEvenementResponseDto {
         dto.setDateEvenement(evenement.getDateEvenement());
         dto.setLieu(evenement.getLieu());
         dto.setAdresse(evenement.getAdresse());
-        dto.setCreatedAt(evenement.getCreatedAt());
+        dto.setCreatedAt(Horaires.instantUtc(evenement.getCreatedAt()));
+        dto.setInscriptionsOuvertes(evenement.inscriptionsOuvertes());
 
         dto.setCapaciteMax(evenement.getCapaciteMax());
         dto.setNombreInscrits(nombreInscrits);

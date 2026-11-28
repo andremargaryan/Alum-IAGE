@@ -20,14 +20,17 @@ export function datePublication(dateIso: string): string {
   const date = new Date(dateIso);
   if (Number.isNaN(date.getTime())) return '';
 
-  const aujourdhui = new Date();
-  const hier = new Date(aujourdhui);
-  hier.setDate(hier.getDate() - 1);
-
-  const heure = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  if (date.toDateString() === aujourdhui.toDateString()) return `Aujourd’hui à ${heure}`;
-  if (date.toDateString() === hier.toDateString()) return `Hier à ${heure}`;
-  const jour = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
+  const timeZone = 'Europe/Paris';
+  const aujourdhui = new Date().toLocaleDateString('fr-FR', { timeZone });
+  const [jourParis, moisParis, anneeParis] = aujourdhui.split('/').map(Number);
+  const hier = new Date(Date.UTC(anneeParis, moisParis - 1, jourParis - 1))
+    .toLocaleDateString('fr-FR', { timeZone: 'UTC' });
+  const dateParis = date.toLocaleDateString('fr-FR', { timeZone });
+  const heure = date.toLocaleTimeString('fr-FR', { timeZone, hour: '2-digit', minute: '2-digit' });
+  if (dateParis === aujourdhui) return `Aujourd’hui à ${heure}`;
+  if (dateParis === hier) return `Hier à ${heure}`;
+  const jour = date.toLocaleDateString('fr-FR', { timeZone, day: 'numeric', month: 'short', year: 'numeric' })
+    .replace('.', '');
   return `${jour} à ${heure}`;
 }
 

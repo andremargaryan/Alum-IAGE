@@ -6,6 +6,7 @@ export interface Evenement {
   categorieId: number;
   categorieLibelle: string;
   statut: 'PUBLIE' | 'ANNULE' | 'ARCHIVE';
+  inscriptionsOuvertes: boolean;
   auteurId: number;
   auteurNom: string;
   dateEvenement: string;

@@ -5,9 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 // Classe mère de l'héritage JOINED (pattern de persistance "stratégie d'héritage JPA") :
 //  - les champs communs sont dans la table post,
@@ -53,7 +53,13 @@ public abstract class Post {
     @Column(nullable = false)
     private StatutPost statut = StatutPost.PUBLIE;
 
-    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @PrePersist
+    private void enregistrerDateDeCreation() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now(ZoneOffset.UTC);
+        }
+    }
 }
