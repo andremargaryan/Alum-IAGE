@@ -34,7 +34,7 @@ public class AutorisationProfil {
         return acteur;
     }
 
-    private User compteActif(Integer acteurId) {
+    public User compteActif(Integer acteurId) {
         // Le rôle et le statut peuvent avoir changé depuis l'émission du jeton.
         return userRepository.findById(acteurId)
                 .filter(user -> user.getStatut() == StatutUser.ACTIF)

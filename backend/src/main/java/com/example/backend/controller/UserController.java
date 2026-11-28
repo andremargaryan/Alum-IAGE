@@ -1,5 +1,6 @@
 package com.example.backend.controller;
 
+import com.example.backend.dto.PreferencesUtilisateurDto;
 import com.example.backend.dto.UserRegistrationDto;
 import com.example.backend.dto.UserResponseDto;
 import com.example.backend.dto.UserUpdateDto;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -45,6 +47,19 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUserById(@PathVariable("id") Integer id) {
         return ResponseEntity.of(userService.getUserById(id));
+    }
+
+    @GetMapping("/me/preferences")
+    public PreferencesUtilisateurDto getPreferences(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi) {
+        return userService.getPreferences(moi.userId());
+    }
+
+    @PatchMapping("/me/preferences")
+    public PreferencesUtilisateurDto updatePreferences(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @Valid @RequestBody PreferencesUtilisateurDto preferences) {
+        return userService.updatePreferences(moi.userId(), preferences);
     }
 
     @PutMapping("/{id}")

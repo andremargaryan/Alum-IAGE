@@ -35,9 +35,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 class AutorisationProfilMvcTest {
 
@@ -148,6 +150,29 @@ class AutorisationProfilMvcTest {
                 .andExpect(status().isOk());
         mvc.perform(get("/api/users/2/formations").header("Authorization", "Bearer membre"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void lesPreferencesAppartiennentAuCompteConnecte() throws Exception {
+        membre.setVille("Lille");
+        when(utilisateurs.findByIdAndStatut(1, StatutUser.ACTIF)).thenReturn(Optional.of(membre));
+
+        mvc.perform(get("/users/me/preferences").header("Authorization", "Bearer membre"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificationsActives").value(true));
+        mvc.perform(patch("/users/me/preferences").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/users/me/preferences").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"notificationsActives\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificationsActives").value(false));
+        mvc.perform(get("/users/me/preferences").header("Authorization", "Bearer membre"))
+                .andExpect(jsonPath("$.notificationsActives").value(false));
+        mvc.perform(get("/users/me/preferences").header("Authorization", "Bearer inactif"))
+                .andExpect(status().isUnauthorized());
+        assertThat(membre.getVille()).isEqualTo("Lille");
+        assertThat(autreMembre.isNotificationsActives()).isTrue();
     }
 
     private static User utilisateur(int id, Role role, StatutUser statut) {

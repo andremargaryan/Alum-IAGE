@@ -1,5 +1,6 @@
 package com.example.backend.service;
 
+import com.example.backend.dto.PreferencesUtilisateurDto;
 import com.example.backend.dto.UserRegistrationDto;
 import com.example.backend.dto.UserResponseDto;
 import com.example.backend.dto.UserUpdateDto;
@@ -85,6 +86,19 @@ public class UserService {
         return userRepository.findById(id)
                 .filter(user -> user.getStatut() != StatutUser.SUPPRIME)
                 .map(this::toResponseDto);
+    }
+
+    public PreferencesUtilisateurDto getPreferences(Integer userId) {
+        User utilisateur = autorisationProfil.compteActif(userId);
+        return new PreferencesUtilisateurDto(utilisateur.isNotificationsActives());
+    }
+
+    @Transactional
+    public PreferencesUtilisateurDto updatePreferences(Integer userId, PreferencesUtilisateurDto preferences) {
+        User utilisateur = userRepository.findByIdAndStatut(userId, StatutUser.ACTIF)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Compte inconnu ou inactif."));
+        utilisateur.setNotificationsActives(preferences.notificationsActives());
+        return new PreferencesUtilisateurDto(utilisateur.isNotificationsActives());
     }
 
     @Transactional

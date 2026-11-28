@@ -15,7 +15,8 @@ public interface LiaisonNotificationRepository extends JpaRepository<LiaisonNoti
     @Query("""
             SELECT l FROM LiaisonNotification l
             JOIN FETCH l.notification n
-            LEFT JOIN FETCH n.post
+            LEFT JOIN FETCH n.post p
+            LEFT JOIN FETCH p.categorie
             WHERE l.user.id = :userId
             ORDER BY n.createdAt DESC, n.id DESC
             """)
@@ -25,7 +26,8 @@ public interface LiaisonNotificationRepository extends JpaRepository<LiaisonNoti
     @Query("""
             SELECT l FROM LiaisonNotification l
             JOIN FETCH l.notification n
-            LEFT JOIN FETCH n.post
+            LEFT JOIN FETCH n.post p
+            LEFT JOIN FETCH p.categorie
             WHERE l.user.id = :userId AND l.read = false
             ORDER BY n.createdAt DESC, n.id DESC
             """)

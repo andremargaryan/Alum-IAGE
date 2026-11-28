@@ -20,4 +20,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findByIdAndStatutNot(Integer id, StatutUser statut);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<User> findByIdAndStatut(Integer id, StatutUser statut);
 }
