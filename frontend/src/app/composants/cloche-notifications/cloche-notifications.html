@@ -32,7 +32,7 @@
             <button type="button" class="notif" [class.non-lue]="!notif.isRead" [disabled]="lectureEnCours()" (click)="ouvrir(notif)">
               <span class="notif-titre">{{ notif.titre }}</span>
               <span class="notif-message">{{ notif.message }}</span>
-              <span class="notif-date">{{ notif.createdAt | date: 'd MMM, HH:mm' }}</span>
+              <span class="notif-date">{{ datePublication(notif.createdAt) }}</span>
             </button>
           </li>
         }

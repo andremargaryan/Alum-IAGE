@@ -1,16 +1,14 @@
-import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Notification } from '../../modeles/notification';
-import { messageErreur } from '../../outils/format';
+import { datePublication, messageErreur } from '../../outils/format';
 import { NotificationService } from '../../services/notification.service';
 import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-cloche-notifications',
-  imports: [DatePipe],
   templateUrl: './cloche-notifications.html',
   styleUrl: './cloche-notifications.scss',
 })
@@ -28,6 +26,7 @@ export class ClocheNotifications implements OnInit {
   chargement = signal(false);
   lectureEnCours = signal(false);
   erreur = signal('');
+  datePublication = datePublication;
 
   ngOnInit(): void {
     this.chargerCompteur();

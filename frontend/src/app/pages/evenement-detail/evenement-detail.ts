@@ -48,8 +48,7 @@ export class EvenementDetail implements OnInit, OnDestroy {
   }
 
   inscriptionsFermees(evenement: Evenement): boolean {
-    return evenement.statut !== 'PUBLIE'
-      || new Date(evenement.dateEvenement).getTime() <= Date.now();
+    return !evenement.inscriptionsOuvertes;
   }
 
   chargerInscription(): void {

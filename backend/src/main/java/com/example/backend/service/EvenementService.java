@@ -1,5 +1,7 @@
 package com.example.backend.service;
 
+import com.example.backend.config.Horaires;
+
 import com.example.backend.dto.request.PostEvenementCreateDto;
 import com.example.backend.dto.response.PostEvenementResponseDto;
 import com.example.backend.entity.Categorie;
@@ -69,7 +71,7 @@ public class EvenementService {
     // aVenir = true : seulement les événements à partir de maintenant (par défaut)
     @Transactional(readOnly = true)
     public List<PostEvenementResponseDto> rechercher(String motCle, String lieu, boolean aVenir) {
-        LocalDateTime depuis = aVenir ? LocalDateTime.now() : null;
+        LocalDateTime depuis = aVenir ? Horaires.maintenantParis() : null;
         return postEvenementRepository.rechercher(StatutPost.PUBLIE, videEnNull(motCle), videEnNull(lieu), depuis)
                 .stream()
                 .map(evenement -> PostEvenementResponseDto.from(evenement, compterInscrits(evenement.getId())))

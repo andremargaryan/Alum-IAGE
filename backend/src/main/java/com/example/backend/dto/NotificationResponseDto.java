@@ -1,11 +1,13 @@
 package com.example.backend.dto;
 
+import com.example.backend.config.Horaires;
+
 import com.example.backend.entity.LiaisonNotification;
 import com.example.backend.entity.Notification;
 import com.example.backend.entity.Post;
 import com.example.backend.entity.TypePost;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record NotificationResponseDto(
     Integer notifId,
@@ -13,7 +15,7 @@ public record NotificationResponseDto(
     String message,
     Integer postId,
     TypePost typePost,
-    LocalDateTime createdAt,
+    Instant createdAt,
     boolean isRead
 ) {
     public static NotificationResponseDto from(LiaisonNotification liaison) {
@@ -25,7 +27,7 @@ public record NotificationResponseDto(
                 notification.getMessage(),
                 post != null ? post.getId() : null,
                 post != null ? post.getCategorie().getTypePost() : null,
-                notification.getCreatedAt(),
+                Horaires.instantUtc(notification.getCreatedAt()),
                 liaison.isRead()
         );
     }

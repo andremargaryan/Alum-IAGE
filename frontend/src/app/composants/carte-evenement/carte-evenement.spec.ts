@@ -10,6 +10,7 @@ const evenement: Evenement = {
   categorieId: 1,
   categorieLibelle: 'Soirée',
   statut: 'PUBLIE',
+  inscriptionsOuvertes: true,
   auteurId: 2,
   auteurNom: 'Léa Martin',
   dateEvenement: '2026-12-18T19:00:00',

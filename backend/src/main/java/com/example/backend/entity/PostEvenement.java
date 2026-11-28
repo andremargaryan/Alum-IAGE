@@ -1,6 +1,7 @@
 package com.example.backend.entity;
 
 import jakarta.persistence.*;
+import com.example.backend.config.Horaires;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -31,4 +32,8 @@ public class PostEvenement extends Post {
 
     @Column(name = "capacite_max")
     private Integer capaciteMax;                        // null = places illimitées
+
+    public boolean inscriptionsOuvertes() {
+        return getStatut() == StatutPost.PUBLIE && dateEvenement.isAfter(Horaires.maintenantParis());
+    }
 }
