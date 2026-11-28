@@ -60,6 +60,76 @@
   }
 }
 
+.preferences {
+  max-width: 640px;
+  margin-top: 20px;
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+  }
+
+  .message-erreur {
+    margin: 12px 0 0;
+  }
+}
+
+.preference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  p {
+    margin: 4px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.85rem;
+  }
+}
+
+.interrupteur {
+  flex: 0 0 46px;
+  position: relative;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon);
+  background: transparent;
+  cursor: pointer;
+
+  &::before {
+    position: absolute;
+    inset: 8px 0;
+    border-radius: inherit;
+    background: var(--texte-doux);
+    content: '';
+  }
+
+  &::after {
+    position: absolute;
+    top: 12px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--carte);
+    content: '';
+  }
+
+  &[aria-checked='true']::before {
+    background: var(--bleu);
+  }
+
+  &[aria-checked='true']::after {
+    left: 22px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
 @media (max-width: 640px) {
   .profil-entete .bouton {
     top: 0;

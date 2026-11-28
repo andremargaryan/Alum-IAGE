@@ -146,6 +146,35 @@
     }
   </section>
   <app-formations-profil [userId]="utilisateur.id" />
+  <section class="carte preferences" aria-labelledby="titre-preferences">
+    <h2 id="titre-preferences">Notifications</h2>
+    @if (notificationsActives() !== null) {
+      <div class="preference">
+        <div>
+          <strong id="libelle-notifications">Recevoir les notifications</strong>
+          <p id="aide-notifications">La cloche te prévient quand quelqu’un répond à tes sujets.</p>
+        </div>
+        <button
+          class="interrupteur"
+          type="button"
+          role="switch"
+          [attr.aria-checked]="notificationsActives()"
+          [disabled]="preferencesEnCours()"
+          aria-labelledby="libelle-notifications"
+          aria-describedby="aide-notifications"
+          (click)="basculerNotifications()"
+        ></button>
+      </div>
+    } @else if (preferencesEnCours()) {
+      <p class="etat-vide" role="status">Chargement des préférences…</p>
+    }
+    @if (erreurPreferences()) {
+      <p class="message-erreur" role="alert">{{ erreurPreferences() }}</p>
+      @if (notificationsActives() === null) {
+        <button class="bouton bouton-discret" type="button" (click)="chargerPreferences()">Réessayer</button>
+      }
+    }
+  </section>
 } @else if (erreur()) {
   <p class="message-erreur" role="alert">Impossible de charger ton profil.</p>
 } @else {
