@@ -15,6 +15,7 @@ import com.example.backend.repository.ExperienceRepository;
 import com.example.backend.repository.FormationRepository;
 import com.example.backend.repository.ParcoursRepository;
 import com.example.backend.repository.UserRepository;
+import com.example.backend.security.AutorisationProfil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,12 +35,13 @@ public class ProfileService {
     private final FormationRepository formationRepository;
     private final EtablissementRepository etablissementRepository;
     private final ParcoursRepository parcoursRepository;
+    private final AutorisationProfil autorisationProfil;
 
     // ------------------------------------------------------------ Expériences
 
     @Transactional
-    public ExperienceResponseDto addExperience(Integer userId, ExperienceDto dto) {
-        User user = trouverUtilisateur(userId);
+    public ExperienceResponseDto addExperience(Integer acteurId, Integer userId, ExperienceDto dto) {
+        User user = autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
         verifierTexteObligatoire(dto.getEntreprise(), "entreprise");
         verifierTexteObligatoire(dto.getPoste(), "poste");
         verifierAnnees(dto.getAnneeDebut(), dto.getAnneeFin());
@@ -66,8 +68,8 @@ public class ProfileService {
     // ------------------------------------------------------------ Formations (cursus MIAGE)
 
     @Transactional
-    public FormationResponseDto addFormation(Integer userId, FormationDto dto) {
-        User user = trouverUtilisateur(userId);
+    public FormationResponseDto addFormation(Integer acteurId, Integer userId, FormationDto dto) {
+        User user = autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
         verifierAnnees(dto.getAnneeDebut(), dto.getAnneeFin());
 
         if (dto.getEtablissementId() == null) {

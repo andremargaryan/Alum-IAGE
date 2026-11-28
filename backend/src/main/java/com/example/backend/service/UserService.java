@@ -8,6 +8,7 @@ import com.example.backend.entity.StatutUser;
 import com.example.backend.entity.User;
 import com.example.backend.messaging.EventProducer;
 import com.example.backend.repository.UserRepository;
+import com.example.backend.security.AutorisationProfil;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,11 +27,14 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EventProducer eventProducer;
+    private final AutorisationProfil autorisationProfil;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EventProducer eventProducer) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EventProducer eventProducer,
+                       AutorisationProfil autorisationProfil) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.eventProducer = eventProducer;
+        this.autorisationProfil = autorisationProfil;
     }
 
     public UserResponseDto createUser(UserRegistrationDto registration) {
@@ -84,7 +88,8 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponseDto updateUser(Integer id, UserUpdateDto update) {
+    public UserResponseDto updateUser(Integer acteurId, Integer id, UserUpdateDto update) {
+        autorisationProfil.verifierGestionCompte(acteurId, id);
         User user = findUserForWrite(id);
         user.setPrenom(update.prenom());
         user.setNom(update.nom());
@@ -95,7 +100,8 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUser(Integer id) {
+    public void deleteUser(Integer acteurId, Integer id) {
+        autorisationProfil.verifierGestionCompte(acteurId, id);
         User user = findUserForWrite(id);
         user.setStatut(StatutUser.SUPPRIME);
         user.setDeletedAt(LocalDateTime.now());
