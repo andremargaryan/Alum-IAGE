@@ -1,5 +1,7 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActionsParcours } from '../../composants/actions-parcours/actions-parcours';
 import { PARCOURS_MIAGE, UNIVERSITES_MIAGE } from '../../modeles/referentiel-miage';
 import { Formation } from '../../modeles/utilisateur';
 import { messageErreur } from '../../outils/format';
@@ -9,7 +11,7 @@ type TypeFormation = 'MIAGE' | 'AUTRE';
 
 @Component({
   selector: 'app-formations-profil',
-  imports: [ReactiveFormsModule],
+  imports: [ActionsParcours, NgTemplateOutlet, ReactiveFormsModule],
   templateUrl: './formations-profil.html',
   styleUrls: ['./parcours-profil.scss', './formations-profil.scss'],
 })
@@ -19,18 +21,30 @@ export class FormationsProfil implements OnInit {
   private fb = inject(FormBuilder);
   private utilisateurService = inject(UtilisateurService);
 
-  universites = UNIVERSITES_MIAGE;
   formations = signal<Formation[]>([]);
   chargement = signal(true);
   erreurChargement = signal(false);
   formulaireOuvert = signal(false);
   envoiEnCours = signal(false);
   erreurAjout = signal('');
-  formationAjoutee = signal(false);
+  messageFormation = signal('');
+  private formationEnEdition = signal<Formation | null>(null);
+  editionId = computed(() => this.formationEnEdition()?.id ?? null);
+  aSupprimer = signal<number | null>(null);
+  suppressionEnCours = signal(false);
+  erreurSuppression = signal('');
 
   formationsTriees = computed(() =>
     [...this.formations()].sort((a, b) => b.anneeDebut - a.anneeDebut),
   );
+  universites = computed(() => {
+    const formation = this.formationEnEdition();
+    if (formation && formation.etablissementId !== null
+        && !UNIVERSITES_MIAGE.some((universite) => universite.id === formation.etablissementId)) {
+      return [...UNIVERSITES_MIAGE, { id: formation.etablissementId, nom: formation.etablissementNom }];
+    }
+    return UNIVERSITES_MIAGE;
+  });
 
   formulaire = this.fb.nonNullable.group({
     type: this.fb.nonNullable.control<TypeFormation>('MIAGE'),
@@ -67,7 +81,17 @@ export class FormationsProfil implements OnInit {
 
   parcoursProposes() {
     const universite = this.formulaire.controls.etablissementId.value;
-    return PARCOURS_MIAGE.filter((parcours) => parcours.etablissementId === universite);
+    const parcours = PARCOURS_MIAGE.filter((proposition) => proposition.etablissementId === universite);
+    const formation = this.formationEnEdition();
+    if (formation && universite !== null && formation.etablissementId === universite && formation.parcoursId !== null
+        && !parcours.some((proposition) => proposition.id === formation.parcoursId)) {
+      parcours.push({
+        id: formation.parcoursId,
+        etablissementId: universite,
+        nom: formation.parcoursIntitule ?? formation.parcoursCode ?? 'Spécialité enregistrée',
+      });
+    }
+    return parcours;
   }
 
   changerType(type: TypeFormation): void {
@@ -86,18 +110,64 @@ export class FormationsProfil implements OnInit {
     }
   }
 
-  ouvrirFormulaire(): void {
-    this.formationAjoutee.set(false);
+  ouvrirFormulaire(formation?: Formation): void {
+    if (this.suppressionEnCours() || this.formulaireOuvert()) return;
+
+    this.messageFormation.set('');
+    this.aSupprimer.set(null);
+    if (formation) {
+      const type = formation.etablissementId === null ? 'AUTRE' : 'MIAGE';
+      this.formationEnEdition.set(formation);
+      this.formulaire.reset({
+        type,
+        etablissementId: formation.etablissementId,
+        parcoursId: formation.parcoursId,
+        intituleDiplome: type === 'AUTRE' ? formation.intituleDiplome : '',
+        etablissementLibre: type === 'AUTRE' ? formation.etablissementNom : '',
+        anneeDebut: formation.anneeDebut,
+        anneeFin: formation.anneeFin,
+        commentaire: formation.commentaire ?? '',
+      });
+      this.changerType(type);
+    }
     this.formulaireOuvert.set(true);
   }
 
   fermerFormulaire(): void {
     this.formulaire.reset();
     this.changerType('MIAGE');
+    this.formationEnEdition.set(null);
     this.formulaireOuvert.set(false);
   }
 
-  ajouter(): void {
+  basculerSuppression(id: number): void {
+    if (this.suppressionEnCours() || this.formulaireOuvert()) return;
+
+    this.messageFormation.set('');
+    this.erreurSuppression.set('');
+    this.aSupprimer.set(this.aSupprimer() === id ? null : id);
+  }
+
+  supprimerFormation(id: number): void {
+    if (this.aSupprimer() !== id || this.suppressionEnCours()) return;
+
+    this.suppressionEnCours.set(true);
+    this.erreurSuppression.set('');
+    this.utilisateurService.supprimerFormation(this.userId, id).subscribe({
+      next: () => {
+        this.formations.update((formations) => formations.filter((formation) => formation.id !== id));
+        this.suppressionEnCours.set(false);
+        this.aSupprimer.set(null);
+        this.messageFormation.set('Formation supprimée.');
+      },
+      error: (erreur) => {
+        this.erreurSuppression.set(messageErreur(erreur, 'Impossible de supprimer cette formation.'));
+        this.suppressionEnCours.set(false);
+      },
+    });
+  }
+
+  enregistrerFormation(): void {
     if (this.envoiEnCours()) return;
 
     this.erreurAjout.set('');
@@ -117,20 +187,27 @@ export class FormationsProfil implements OnInit {
       ? { etablissementId, parcoursId }
       : { intituleDiplome: intituleDiplome.trim(), etablissementLibre: etablissementLibre.trim() };
     this.envoiEnCours.set(true);
-    this.utilisateurService.ajouterFormation(this.userId, {
+    const id = this.editionId();
+    const donnees = {
       ...champsDiplome,
       anneeDebut,
       anneeFin,
       commentaire: commentaire.trim() || null,
-    }).subscribe({
+    };
+    const requete = id === null
+      ? this.utilisateurService.ajouterFormation(this.userId, donnees)
+      : this.utilisateurService.modifierFormation(this.userId, id, donnees);
+    requete.subscribe({
       next: (formation) => {
-        this.formations.update((formations) => [...formations, formation]);
+        this.formations.update((formations) => id === null
+          ? [...formations, formation]
+          : formations.map((element) => element.id === id ? formation : element));
         this.envoiEnCours.set(false);
         this.fermerFormulaire();
-        this.formationAjoutee.set(true);
+        this.messageFormation.set(id === null ? 'Formation ajoutée.' : 'Formation modifiée.');
       },
       error: (erreur) => {
-        this.erreurAjout.set(messageErreur(erreur, 'La formation n’a pas pu être ajoutée.'));
+        this.erreurAjout.set(messageErreur(erreur, 'Impossible d’enregistrer cette formation.'));
         this.envoiEnCours.set(false);
       },
     });

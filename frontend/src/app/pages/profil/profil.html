@@ -37,7 +37,7 @@
   <section class="carte section-parcours" aria-labelledby="titre-experiences">
     <header class="bloc-entete section-parcours-entete">
       <h2 id="titre-experiences">Expériences professionnelles</h2>
-      @if (!chargementExperiences() && !erreurExperiences() && !formulaireOuvert()) {
+      @if (!chargementExperiences() && !erreurExperiences() && !formulaireOuvert() && !suppressionEnCours()) {
         <button class="bouton bouton-doux" type="button" (click)="ouvrirFormulaire()">
           <span aria-hidden="true">+</span> Ajouter une expérience
         </button>
@@ -52,9 +52,9 @@
         Réessayer
       </button>
     } @else {
-      @if (formulaireOuvert()) {
-        <form class="formulaire-parcours" [formGroup]="formulaire" (ngSubmit)="ajouterExperience()">
-          <h3>Nouvelle expérience</h3>
+      <ng-template #formulaireParcours>
+        <form class="formulaire-parcours" [formGroup]="formulaire" (ngSubmit)="enregistrerExperience()">
+          <h3>{{ editionId() === null ? 'Nouvelle expérience' : 'Modifier l’expérience' }}</h3>
           <fieldset [disabled]="envoiEnCours()" aria-label="Informations sur l’expérience">
             <div class="ligne-champs">
               <label class="champ">
@@ -109,10 +109,14 @@
             </div>
           </fieldset>
         </form>
+      </ng-template>
+
+      @if (formulaireOuvert() && editionId() === null) {
+        <ng-container [ngTemplateOutlet]="formulaireParcours" />
       }
 
-      @if (experienceAjoutee()) {
-        <p class="ajout-confirme" role="status">Expérience ajoutée.</p>
+      @if (messageExperience()) {
+        <p class="ajout-confirme" role="status">{{ messageExperience() }}</p>
       }
 
       @if (experiences().length) {
@@ -136,6 +140,20 @@
               </div>
               @if (experience.commentaire) {
                 <p class="frise-commentaire">{{ experience.commentaire }}</p>
+              }
+              @if (editionId() === experience.id) {
+                <ng-container [ngTemplateOutlet]="formulaireParcours" />
+              } @else {
+                <app-actions-parcours
+                  [libelle]="experience.poste"
+                  [confirmation]="aSupprimer() === experience.id"
+                  [desactive]="formulaireOuvert() || (suppressionEnCours() && aSupprimer() !== experience.id)"
+                  [suppressionEnCours]="suppressionEnCours() && aSupprimer() === experience.id"
+                  [erreur]="erreurSuppression()"
+                  (modifier)="ouvrirFormulaire(experience)"
+                  (basculerConfirmation)="basculerSuppression(experience.id)"
+                  (supprimer)="supprimerExperience(experience.id)"
+                />
               }
             </li>
           }

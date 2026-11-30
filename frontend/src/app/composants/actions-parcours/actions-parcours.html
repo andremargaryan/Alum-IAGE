@@ -1,0 +1,30 @@
+<div class="actions">
+  @if (!confirmation) {
+    <button class="bouton bouton-discret" type="button" [disabled]="desactive" (click)="modifier.emit()"
+      [attr.aria-label]="'Modifier ' + libelle">Modifier</button>
+  }
+  <button
+    class="bouton"
+    [class.bouton-discret]="!confirmation"
+    [class.bouton-doux]="confirmation"
+    type="button"
+    [disabled]="desactive || suppressionEnCours"
+    [attr.aria-expanded]="confirmation"
+    [attr.aria-label]="confirmation ? 'Annuler la suppression' : 'Supprimer ' + libelle"
+    (click)="basculerConfirmation.emit()"
+  >
+    {{ confirmation ? 'Annuler' : 'Supprimer' }}
+  </button>
+</div>
+
+@if (confirmation) {
+  <div class="confirmation">
+    <p role="status">Supprimer « {{ libelle }} » de ton parcours ?</p>
+    @if (erreur) {
+      <p class="message-erreur" role="alert">{{ erreur }}</p>
+    }
+    <button class="bouton bouton-plein" type="button" [disabled]="desactive || suppressionEnCours" (click)="supprimer.emit()">
+      {{ suppressionEnCours ? 'Suppression…' : 'Confirmer la suppression' }}
+    </button>
+  </div>
+}

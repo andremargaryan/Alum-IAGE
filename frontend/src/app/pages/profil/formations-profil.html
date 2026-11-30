@@ -1,7 +1,7 @@
 <section class="carte section-parcours" aria-labelledby="titre-formations">
   <header class="bloc-entete section-parcours-entete">
     <h2 id="titre-formations">Formations</h2>
-    @if (!chargement() && !erreurChargement() && !formulaireOuvert()) {
+    @if (!chargement() && !erreurChargement() && !formulaireOuvert() && !suppressionEnCours()) {
       <button class="bouton bouton-doux" type="button" (click)="ouvrirFormulaire()">
         <span aria-hidden="true">+</span> Ajouter une formation
       </button>
@@ -14,9 +14,9 @@
     <p class="message-erreur" role="alert">Impossible de charger tes formations.</p>
     <button class="bouton bouton-discret" type="button" (click)="charger()">Réessayer</button>
   } @else {
-    @if (formulaireOuvert()) {
-      <form class="formulaire-parcours" [formGroup]="formulaire" (ngSubmit)="ajouter()">
-        <h3>Nouvelle formation</h3>
+    <ng-template #formulaireParcours>
+      <form class="formulaire-parcours" [formGroup]="formulaire" (ngSubmit)="enregistrerFormation()">
+        <h3>{{ editionId() === null ? 'Nouvelle formation' : 'Modifier la formation' }}</h3>
         <fieldset [disabled]="envoiEnCours()" aria-label="Informations sur la formation">
           <fieldset class="choix-formation">
             <legend>Type de formation</legend>
@@ -41,7 +41,7 @@
               <span>Université</span>
               <select formControlName="etablissementId" (change)="formulaire.controls.parcoursId.reset()" required>
                 <option [ngValue]="null" disabled>Choisir une université</option>
-                @for (universite of universites; track universite.id) {
+                @for (universite of universites(); track universite.id) {
                   <option [ngValue]="universite.id">{{ universite.nom }}</option>
                 }
               </select>
@@ -108,10 +108,14 @@
           </div>
         </fieldset>
       </form>
+    </ng-template>
+
+    @if (formulaireOuvert() && editionId() === null) {
+      <ng-container [ngTemplateOutlet]="formulaireParcours" />
     }
 
-    @if (formationAjoutee()) {
-      <p class="ajout-confirme" role="status">Formation ajoutée.</p>
+    @if (messageFormation()) {
+      <p class="ajout-confirme" role="status">{{ messageFormation() }}</p>
     }
 
     @if (formations().length) {
@@ -138,6 +142,20 @@
             }
             @if (formation.commentaire) {
               <p class="frise-commentaire">{{ formation.commentaire }}</p>
+            }
+            @if (editionId() === formation.id) {
+              <ng-container [ngTemplateOutlet]="formulaireParcours" />
+            } @else {
+              <app-actions-parcours
+                [libelle]="formation.intituleDiplome || 'Master MIAGE'"
+                [confirmation]="aSupprimer() === formation.id"
+                [desactive]="formulaireOuvert() || (suppressionEnCours() && aSupprimer() !== formation.id)"
+                [suppressionEnCours]="suppressionEnCours() && aSupprimer() === formation.id"
+                [erreur]="erreurSuppression()"
+                (modifier)="ouvrirFormulaire(formation)"
+                (basculerConfirmation)="basculerSuppression(formation.id)"
+                (supprimer)="supprimerFormation(formation.id)"
+              />
             }
           </li>
         }
