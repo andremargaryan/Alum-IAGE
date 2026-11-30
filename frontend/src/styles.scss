@@ -105,6 +105,15 @@ h3 {
   }
 }
 
+.bouton-danger {
+  background: var(--rouge);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #b92f2f;
+  }
+}
+
 .bouton-ambre {
   background: var(--ambre-fond);
   color: var(--ambre);
@@ -580,5 +589,358 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .tache {
     animation: none;
+  }
+}
+
+// --- Espace admin ---------------------------------------------------------------
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.teinte-rouge {
+  background: #fde8e8;
+  color: #a12a2a;
+}
+
+.bouton-petit {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.message-succes {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--vert-fond);
+  color: var(--vert);
+  font-size: 0.88rem;
+}
+
+.compteur-admin {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--texte-doux);
+}
+
+.case-a-cocher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.grille-admin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+
+  &.grille-trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 1000px) {
+    &,
+    &.grille-trois {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.titre-bloc-admin {
+  margin: 0 0 16px;
+  font-size: 1.02rem;
+}
+
+.sous-titre-admin {
+  margin: 22px 0 10px;
+  font-size: 0.95rem;
+}
+
+// Tableau des membres et du journal
+.tableau-admin-conteneur {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.tableau-admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+
+  th {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--bordure);
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-size: 0.8rem;
+  }
+}
+
+.ligne-suspendue td {
+  background: rgba(253, 240, 216, 0.4);
+}
+
+.cellule-membre {
+  gap: 10px;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  small {
+    color: var(--texte-doux);
+  }
+}
+
+.select-role {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
+.activite {
+  font-size: 0.78rem;
+  color: var(--texte-doux);
+  white-space: nowrap;
+
+  span {
+    display: block;
+  }
+}
+
+.actions-ligne {
+  white-space: nowrap;
+  text-align: right;
+
+  > * + * {
+    margin-left: 8px;
+  }
+}
+
+.date-journal {
+  white-space: nowrap;
+  color: var(--texte-doux);
+}
+
+.requete-journal span {
+  display: block;
+  margin-top: 2px;
+  color: var(--texte-doux);
+}
+
+// Barres horizontales (une seule série, une seule teinte : la valeur est écrite à côté)
+.barres {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.86rem;
+  }
+}
+
+.barre-libelle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barre-piste {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.06);
+  overflow: hidden;
+}
+
+.barre-remplie {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: var(--bleu);
+  transition: width 0.6s ease;
+}
+
+.barre-valeur {
+  min-width: 70px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte-doux);
+}
+
+// Bilan de l'audit : pastille avec symbole + texte, jamais la couleur seule
+.score-audit {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.verifications {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verification {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fond);
+
+  strong {
+    font-size: 0.9rem;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.83rem;
+    color: var(--texte-doux);
+  }
+}
+
+.pastille-niveau {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.niveau-ok .pastille-niveau {
+  background: var(--vert-fond);
+  color: var(--vert);
+}
+.niveau-attention .pastille-niveau {
+  background: var(--ambre-fond);
+  color: var(--ambre);
+}
+.niveau-alerte .pastille-niveau {
+  background: #fde8e8;
+  color: #a12a2a;
+}
+
+.liste-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--fond);
+    font-size: 0.88rem;
+  }
+
+  .bouton {
+    margin-left: auto;
+  }
+}
+
+.detail-action {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+// Tuiles de chiffres clés
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tuile-valeur {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-size: 1rem;
+  }
+}
+
+.tuile-libelle {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.tuile-detail {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.classement {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.88rem;
+
+  li span {
+    float: right;
+    color: var(--texte-doux);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    color: var(--encre);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

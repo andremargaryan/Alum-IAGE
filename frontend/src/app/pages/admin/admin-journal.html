@@ -1,0 +1,52 @@
+<div class="carte barre-outils">
+  <select class="champ-select" aria-label="Filtrer par type d'action" [ngModel]="filtreAction()" (ngModelChange)="filtreAction.set($event)">
+    <option value="">Toutes les actions</option>
+    @for (a of actions(); track a) {
+      <option [value]="a">{{ a }}</option>
+    }
+  </select>
+  <label class="case-a-cocher">
+    <input type="checkbox" [ngModel]="erreursSeulement()" (ngModelChange)="erreursSeulement.set($event)" />
+    Seulement les refus et erreurs (4xx, 5xx)
+  </label>
+  <button class="bouton bouton-doux" type="button" (click)="charger()">Actualiser</button>
+  <span class="compteur-admin">{{ lignesAffichees().length }} lignes</span>
+</div>
+
+@if (erreur()) {
+  <p class="message-erreur" role="alert">{{ erreur() }}</p>
+} @else if (chargement()) {
+  <p class="etat-vide" role="status">Chargement du journal…</p>
+} @else {
+  <div class="carte tableau-admin-conteneur">
+    <table class="tableau-admin">
+      <thead>
+        <tr><th>Date</th><th>Qui</th><th>Action</th><th>Requête</th><th>Résultat</th></tr>
+      </thead>
+      <tbody>
+        @for (ligne of lignesAffichees(); track ligne.id) {
+          <tr>
+            <td class="date-journal">{{ ligne.dateAction | date: 'd MMM HH:mm:ss' }}</td>
+            <td>{{ qui(ligne) }}</td>
+            <td><code>{{ ligne.action }}</code></td>
+            <td class="requete-journal">
+              @if (ligne.methode) {
+                <code>{{ ligne.methode }} {{ ligne.route }}</code>
+              }
+              @if (ligne.details) {
+                <span>{{ ligne.details }}</span>
+              }
+            </td>
+            <td>
+              @if (ligne.statutHttp !== null) {
+                <span class="badge teinte-{{ teinteStatut(ligne.statutHttp) }}">{{ ligne.statutHttp }}</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="etat-vide">Aucune ligne.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

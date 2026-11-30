@@ -13,3 +13,9 @@ export const inviteGuard: CanActivateFn = () => {
   const session = inject(SessionService);
   return session.estConnecte() ? inject(Router).createUrlTree(['/tableau-de-bord']) : true;
 };
+
+// L'espace admin n'est proposé qu'aux administrateurs (le backend vérifie aussi, en base).
+export const adminGuard: CanActivateFn = () => {
+  const session = inject(SessionService);
+  return session.estAdmin() ? true : inject(Router).createUrlTree(['/tableau-de-bord']);
+};

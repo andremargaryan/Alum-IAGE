@@ -1,0 +1,97 @@
+@if (erreur()) {
+  <p class="message-erreur" role="alert">{{ erreur() }}</p>
+}
+
+<div class="grille-admin">
+  <section class="carte">
+    <div class="bloc-entete">
+      <h2>Répartition des rôles</h2>
+      <span class="compteur-admin">{{ actifs().length }} comptes actifs</span>
+    </div>
+    <ul class="barres">
+      @for (ligne of repartition(); track ligne.role) {
+        <li [attr.title]="ligne.libelle + ' : ' + ligne.nombre + ' (' + ligne.pourcentage + ' %)'">
+          <span class="barre-libelle">{{ ligne.libelle }}</span>
+          <span class="barre-piste"><span class="barre-remplie" [style.width.%]="ligne.pourcentage"></span></span>
+          <span class="barre-valeur">{{ ligne.nombre }} · {{ ligne.pourcentage }} %</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="carte">
+    <div class="bloc-entete">
+      <h2>Bilan de l'audit</h2>
+      <span class="score-audit">{{ score() }} % des contrôles au vert</span>
+    </div>
+    <ul class="verifications">
+      @for (v of verifications(); track v.titre) {
+        <li class="verification niveau-{{ v.niveau }}">
+          <span class="pastille-niveau" aria-hidden="true">{{ v.niveau === 'ok' ? '✓' : '!' }}</span>
+          <div>
+            <strong>{{ v.titre }}</strong>
+            <span class="visuellement-cache">{{ v.niveau === 'ok' ? 'conforme' : v.niveau === 'attention' ? 'à surveiller' : 'à corriger' }}</span>
+            <p>{{ v.detail }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="grille-admin">
+  <section class="carte">
+    <div class="bloc-entete">
+      <h2>Membres à promouvoir</h2>
+      <span class="compteur-admin">Étudiants les plus actifs</span>
+    </div>
+    @if (candidats().length === 0) {
+      <p class="etat-vide">Aucun étudiant n'a encore assez d'activité pour être proposé.</p>
+    } @else {
+      <ul class="liste-actions">
+        @for (c of candidats(); track c.membre.id) {
+          <li>
+            <app-lien-profil [userId]="c.membre.id">{{ c.membre.prenom }} {{ c.membre.nom }}</app-lien-profil>
+            <span class="detail-action">{{ c.membre.inscriptions }} inscriptions · {{ c.membre.sujetsPublies }} sujets · {{ c.membre.commentaires }} comm.</span>
+            <button class="bouton bouton-doux bouton-petit" type="button" [disabled]="enCours() === c.membre.id" (click)="changerRole(c.membre, 'ORGANISATEUR')">
+              Promouvoir organisateur
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="carte">
+    <div class="bloc-entete">
+      <h2>Organisateurs sans événement</h2>
+    </div>
+    @if (organisateursInactifs().length === 0) {
+      <p class="etat-vide">✓ Tous les organisateurs ont publié au moins un événement.</p>
+    } @else {
+      <ul class="liste-actions">
+        @for (m of organisateursInactifs(); track m.id) {
+          <li>
+            <app-lien-profil [userId]="m.id">{{ m.prenom }} {{ m.nom }}</app-lien-profil>
+            <span class="detail-action">{{ m.ville ?? 'Ville non renseignée' }}</span>
+            <button class="bouton bouton-discret bouton-petit" type="button" [disabled]="enCours() === m.id" (click)="changerRole(m, 'ETUDIANT')">
+              Repasser étudiant
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (villesSansOrganisateur().length > 0) {
+      <h3 class="sous-titre-admin">Villes sans organisateur local</h3>
+      <ul class="liste-actions">
+        @for (v of villesSansOrganisateur(); track v.ville) {
+          <li>
+            <strong>{{ v.ville }}</strong>
+            <span class="detail-action">{{ v.membres }} membres, aucun organisateur</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

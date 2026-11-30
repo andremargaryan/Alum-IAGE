@@ -1,0 +1,75 @@
+@if (erreur()) {
+  <p class="message-erreur" role="alert">{{ erreur() }}</p>
+} @else if (stats(); as s) {
+  <div class="tuiles">
+    <div class="carte tuile"><span class="tuile-valeur">{{ s.membres.actifs }}</span><span class="tuile-libelle">membres actifs</span>
+      <span class="tuile-detail">+{{ s.membres.nouveauxCeMois }} ces 30 derniers jours</span></div>
+    <div class="carte tuile"><span class="tuile-valeur">{{ s.evenements.aVenir }}</span><span class="tuile-libelle">événements à venir</span>
+      <span class="tuile-detail">{{ s.evenements.passes }} passés · {{ s.evenements.annules }} annulés</span></div>
+    <div class="carte tuile"><span class="tuile-valeur">{{ s.evenements.tauxRemplissageMoyen ?? '—' }}@if (s.evenements.tauxRemplissageMoyen !== null) {<small> %</small>}</span>
+      <span class="tuile-libelle">remplissage moyen</span>
+      <span class="tuile-detail">{{ s.evenements.inscriptions }} places prises · {{ s.evenements.enAttente }} en attente</span></div>
+    <div class="carte tuile"><span class="tuile-valeur">{{ s.forum.sujets }}</span><span class="tuile-libelle">sujets au forum</span>
+      <span class="tuile-detail">{{ s.forum.likes }} likes · {{ s.forum.commentaires }} commentaires</span></div>
+  </div>
+
+  <div class="grille-admin grille-trois">
+    <section class="carte">
+      <h2 class="titre-bloc-admin">Membres par ville</h2>
+      <ul class="barres">
+        @for (b of barres(s.membres.parVille); track b.libelle) {
+          <li [attr.title]="b.libelle + ' : ' + b.valeur + ' membre(s)'">
+            <span class="barre-libelle">{{ b.libelle }}</span>
+            <span class="barre-piste"><span class="barre-remplie" [style.width.%]="b.largeur"></span></span>
+            <span class="barre-valeur">{{ b.valeur }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+    <section class="carte">
+      <h2 class="titre-bloc-admin">Événements par catégorie</h2>
+      <ul class="barres">
+        @for (b of barres(s.evenements.parCategorie); track b.libelle) {
+          <li [attr.title]="b.libelle + ' : ' + b.valeur + ' événement(s)'">
+            <span class="barre-libelle">{{ b.libelle }}</span>
+            <span class="barre-piste"><span class="barre-remplie" [style.width.%]="b.largeur"></span></span>
+            <span class="barre-valeur">{{ b.valeur }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+    <section class="carte">
+      <h2 class="titre-bloc-admin">Sujets par thématique</h2>
+      <ul class="barres">
+        @for (b of barres(s.forum.parCategorie); track b.libelle) {
+          <li [attr.title]="b.libelle + ' : ' + b.valeur + ' sujet(s)'">
+            <span class="barre-libelle">{{ b.libelle }}</span>
+            <span class="barre-piste"><span class="barre-remplie" [style.width.%]="b.largeur"></span></span>
+            <span class="barre-valeur">{{ b.valeur }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="grille-admin">
+    <section class="carte">
+      <h2 class="titre-bloc-admin">Événements les plus demandés</h2>
+      <ol class="classement">
+        @for (c of s.evenements.plusPopulaires; track c.postId) {
+          <li><a [routerLink]="['/evenements', c.postId]">{{ c.titre }}</a><span>{{ c.valeur }} inscrits</span></li>
+        }
+      </ol>
+    </section>
+    <section class="carte">
+      <h2 class="titre-bloc-admin">Sujets les plus aimés</h2>
+      <ol class="classement">
+        @for (c of s.forum.plusAimes; track c.postId) {
+          <li><a [routerLink]="['/forum', c.postId]">{{ c.titre }}</a><span>♥ {{ c.valeur }}</span></li>
+        }
+      </ol>
+    </section>
+  </div>
+} @else {
+  <p class="etat-vide" role="status">Chargement des statistiques…</p>
+}

@@ -1,0 +1,89 @@
+<div class="carte barre-outils">
+  <input class="champ-recherche" type="search" placeholder="Nom, email, ville…" aria-label="Rechercher un membre"
+         [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
+  <select class="champ-select" aria-label="Filtrer par rôle" [ngModel]="filtreRole()" (ngModelChange)="filtreRole.set($event)">
+    <option value="">Tous les rôles</option>
+    @for (r of roles; track r.valeur) {
+      <option [value]="r.valeur">{{ r.libelle }}</option>
+    }
+  </select>
+  <select class="champ-select" aria-label="Filtrer par statut" [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event)">
+    <option value="">Tous les statuts</option>
+    <option value="ACTIF">Actifs</option>
+    <option value="SUSPENDU">Suspendus</option>
+  </select>
+  <span class="compteur-admin">{{ membresAffiches().length }} / {{ tous().length }} comptes</span>
+</div>
+
+@if (message()) {
+  <p class="message-succes" role="status">✓ {{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="message-erreur" role="alert">{{ erreur() }}</p>
+}
+
+<div class="carte tableau-admin-conteneur">
+  <table class="tableau-admin">
+    <thead>
+      <tr>
+        <th>Membre</th>
+        <th>Ville</th>
+        <th>Rôle</th>
+        <th>Activité</th>
+        <th>Statut</th>
+        <th><span class="visuellement-cache">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (membre of membresAffiches(); track membre.id) {
+        <tr [class.ligne-suspendue]="membre.statut === 'SUSPENDU'">
+          <td>
+            <app-lien-profil [userId]="membre.id" class="cellule-membre">
+              <app-avatar [initiales]="initiales(membre.prenom, membre.nom)" [teinte]="teinteAvatar(membre.id)" taille="petit" />
+              <span>
+                <strong>{{ membre.prenom }} {{ membre.nom }}@if (estMoi(membre)) { (moi)}</strong>
+                <small>{{ membre.email }}</small>
+              </span>
+            </app-lien-profil>
+          </td>
+          <td>{{ membre.ville ?? '—' }}</td>
+          <td>
+            <select class="champ-select select-role" [attr.aria-label]="'Rôle de ' + membre.prenom + ' ' + membre.nom"
+                    [ngModel]="membre.role" (ngModelChange)="changerRole(membre, $event)"
+                    [disabled]="estMoi(membre) || enCours() === membre.id">
+              @for (r of roles; track r.valeur) {
+                <option [value]="r.valeur">{{ r.libelle }}</option>
+              }
+            </select>
+          </td>
+          <td class="activite" [attr.title]="'Inscrit depuis le ' + (membre.createdAt | date: 'd MMMM y')">
+            <span>{{ membre.evenementsOrganises }} évén. · {{ membre.sujetsPublies }} sujets</span>
+            <span>{{ membre.commentaires }} comm. · {{ membre.inscriptions }} inscr.</span>
+          </td>
+          <td>
+            @if (membre.statut === 'ACTIF') {
+              <span class="badge teinte-vert">✓ Actif</span>
+            } @else {
+              <span class="badge teinte-ambre">⏸ Suspendu</span>
+            }
+          </td>
+          <td class="actions-ligne">
+            @if (!estMoi(membre)) {
+              <button class="bouton bouton-doux bouton-petit" type="button" [disabled]="enCours() === membre.id" (click)="basculerSuspension(membre)">
+                {{ membre.statut === 'ACTIF' ? 'Suspendre' : 'Réactiver' }}
+              </button>
+              @if (aSupprimer() === membre.id) {
+                <button class="bouton bouton-danger bouton-petit" type="button" [disabled]="enCours() === membre.id" (click)="supprimer(membre)">Confirmer</button>
+                <button class="bouton bouton-discret bouton-petit" type="button" (click)="aSupprimer.set(null)">Garder</button>
+              } @else {
+                <button class="lien-texte lien-danger" type="button" (click)="supprimer(membre)">Supprimer</button>
+              }
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="etat-vide">Aucun membre ne correspond.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
