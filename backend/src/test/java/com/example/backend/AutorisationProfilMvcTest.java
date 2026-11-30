@@ -3,6 +3,8 @@ package com.example.backend;
 import com.example.backend.controller.ProfileController;
 import com.example.backend.controller.UserController;
 import com.example.backend.entity.Etablissement;
+import com.example.backend.entity.Experience;
+import com.example.backend.entity.Formation;
 import com.example.backend.entity.Role;
 import com.example.backend.entity.StatutUser;
 import com.example.backend.entity.User;
@@ -26,11 +28,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -119,7 +123,99 @@ class AutorisationProfilMvcTest {
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/users/1/formations").header("Authorization", "Bearer membre")
                         .contentType(MediaType.APPLICATION_JSON).content(FORMATION))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.intituleDiplome").value("Master MIAGE"));
+    }
+
+    @Test
+    void unAutreDiplomePeutEtreAjouteAvecSesLibelles() throws Exception {
+        when(formations.save(any())).thenAnswer(requete -> requete.getArgument(0));
+        String licence = """
+                {"intituleDiplome":" Licence informatique ","etablissementLibre":" Université de Lille ",
+                 "anneeDebut":2021,"anneeFin":2024}
+                """;
+        mvc.perform(post("/api/users/1/formations").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(licence))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.intituleDiplome").value("Licence informatique"))
+                .andExpect(jsonPath("$.etablissementNom").value("Université de Lille"));
+        verifyNoInteractions(etablissements);
+    }
+
+    @Test
+    void uneFormationIncompleteOuAmbigueEstRefusee() throws Exception {
+        for (String formation : List.of(
+                "{\"anneeDebut\":2021,\"intituleDiplome\":\"Licence\"}",
+                "{\"anneeDebut\":2021,\"etablissementId\":1,\"intituleDiplome\":\"Licence\"}",
+                "{\"anneeDebut\":2021,\"parcoursId\":1,\"intituleDiplome\":\"Licence\",\"etablissementLibre\":\"École\"}")) {
+            mvc.perform(post("/api/users/1/formations").header("Authorization", "Bearer membre")
+                            .contentType(MediaType.APPLICATION_JSON).content(formation))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(formations, etablissements);
+    }
+
+    @Test
+    void leTitulairePeutModifierEtSupprimerUneExperience() throws Exception {
+        Experience experience = new Experience();
+        experience.setId(7);
+        experience.setUser(membre);
+        when(experiences.findByIdAndUser_Id(7, 1)).thenReturn(Optional.of(experience));
+
+        mvc.perform(put("/api/users/1/experiences/7").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(EXPERIENCE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.poste").value("Développement"));
+        mvc.perform(delete("/api/users/1/experiences/7").header("Authorization", "Bearer membre"))
+                .andExpect(status().isNoContent());
+        verify(experiences).delete(experience);
+    }
+
+    @Test
+    void leTitulairePeutChangerLeTypeDeFormationEtLaSupprimer() throws Exception {
+        Formation formation = new Formation();
+        formation.setId(8);
+        formation.setUser(membre);
+        Etablissement etablissement = new Etablissement();
+        etablissement.setId(1);
+        formation.setEtablissement(etablissement);
+        when(formations.findByIdAndUser_Id(8, 1)).thenReturn(Optional.of(formation));
+        when(etablissements.findById(1)).thenReturn(Optional.of(etablissement));
+
+        String licence = """
+                {"intituleDiplome":"Licence informatique","etablissementLibre":"Université de Lille",
+                 "anneeDebut":2021,"anneeFin":2024}
+                """;
+        mvc.perform(put("/api/users/1/formations/8").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(licence))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intituleDiplome").value("Licence informatique"));
+        assertThat(formation.getEtablissement()).isNull();
+
+        mvc.perform(put("/api/users/1/formations/8").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(FORMATION))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intituleDiplome").value("Master MIAGE"));
+        assertThat(formation.getEtablissementLibre()).isNull();
+        assertThat(formation.getIntituleDiplome()).isNull();
+
+        mvc.perform(delete("/api/users/1/formations/8").header("Authorization", "Bearer membre"))
+                .andExpect(status().isNoContent());
+        verify(formations).delete(formation);
+    }
+
+    @Test
+    void lesEcrituresSontLimiteesAuxElementsDuProfilConnecte() throws Exception {
+        mvc.perform(put("/api/users/2/experiences/7").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(EXPERIENCE))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/users/2/formations/8").header("Authorization", "Bearer membre"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/users/1/experiences/7").header("Authorization", "Bearer membre"))
+                .andExpect(status().isNotFound());
+        mvc.perform(put("/api/users/1/formations/8").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(FORMATION))
+                .andExpect(status().isNotFound());
     }
 
     @Test

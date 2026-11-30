@@ -35,16 +35,24 @@ export interface Experience extends NouvelleExperience {
 }
 
 export interface NouvelleFormation {
-  etablissementId: number;
-  parcoursId: number | null;
+  etablissementId?: number | null;
+  parcoursId?: number | null;
+  intituleDiplome?: string;
+  etablissementLibre?: string;
   anneeDebut: number;
   anneeFin: number | null;
   commentaire: string | null;
 }
 
-export interface Formation extends NouvelleFormation {
+export interface Formation {
   id: number;
+  etablissementId: number | null;
   etablissementNom: string;
+  intituleDiplome: string;
+  parcoursId: number | null;
   parcoursCode: string | null;
   parcoursIntitule: string | null;
+  anneeDebut: number;
+  anneeFin: number | null;
+  commentaire: string | null;
 }

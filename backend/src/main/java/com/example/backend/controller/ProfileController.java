@@ -7,13 +7,14 @@ import com.example.backend.dto.response.FormationResponseDto;
 import com.example.backend.security.JwtInterceptor;
 import com.example.backend.security.UtilisateurConnecte;
 import com.example.backend.service.ProfileService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// Profil alumni : expériences et cursus MIAGE d'un utilisateur.
+// Profil alumni : expériences et formations d'un utilisateur.
 // Le contrôleur ne contient aucune règle métier : il reçoit la requête et passe la main au service.
 @RestController
 @RequestMapping("/api/users/{userId}")
@@ -26,8 +27,24 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.CREATED)                       // 201
     public ExperienceResponseDto addExperience(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
                                                @PathVariable("userId") Integer userId,
-                                               @RequestBody ExperienceDto dto) {
+                                               @Valid @RequestBody ExperienceDto dto) {
         return profileService.addExperience(moi.userId(), userId, dto);
+    }
+
+    @PutMapping("/experiences/{experienceId}")
+    public ExperienceResponseDto updateExperience(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("experienceId") Integer experienceId,
+            @Valid @RequestBody ExperienceDto dto) {
+        return profileService.updateExperience(moi.userId(), userId, experienceId, dto);
+    }
+
+    @DeleteMapping("/experiences/{experienceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteExperience(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("experienceId") Integer experienceId) {
+        profileService.deleteExperience(moi.userId(), userId, experienceId);
     }
 
     @GetMapping("/experiences")                               // 200
@@ -39,8 +56,24 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.CREATED)                       // 201
     public FormationResponseDto addFormation(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
                                              @PathVariable("userId") Integer userId,
-                                             @RequestBody FormationDto dto) {
+                                             @Valid @RequestBody FormationDto dto) {
         return profileService.addFormation(moi.userId(), userId, dto);
+    }
+
+    @PutMapping("/formations/{formationId}")
+    public FormationResponseDto updateFormation(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("formationId") Integer formationId,
+            @Valid @RequestBody FormationDto dto) {
+        return profileService.updateFormation(moi.userId(), userId, formationId, dto);
+    }
+
+    @DeleteMapping("/formations/{formationId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteFormation(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("formationId") Integer formationId) {
+        profileService.deleteFormation(moi.userId(), userId, formationId);
     }
 
     @GetMapping("/formations")                                // 200

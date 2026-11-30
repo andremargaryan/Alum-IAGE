@@ -1,6 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ActionsParcours } from '../../composants/actions-parcours/actions-parcours';
 import { Avatar } from '../../composants/avatar/avatar';
 import { Experience, Utilisateur } from '../../modeles/utilisateur';
 import { initiales, messageErreur, teinteAvatar } from '../../outils/format';
@@ -11,7 +13,7 @@ import { FormationsProfil } from './formations-profil';
 
 @Component({
   selector: 'app-profil',
-  imports: [Avatar, ReactiveFormsModule, RouterLink, FormationsProfil],
+  imports: [ActionsParcours, Avatar, NgTemplateOutlet, ReactiveFormsModule, RouterLink, FormationsProfil],
   templateUrl: './profil.html',
   styleUrls: ['./profil.scss', './parcours-profil.scss'],
 })
@@ -29,7 +31,11 @@ export class Profil implements OnInit {
   formulaireOuvert = signal(false);
   envoiEnCours = signal(false);
   erreurAjout = signal('');
-  experienceAjoutee = signal(false);
+  messageExperience = signal('');
+  editionId = signal<number | null>(null);
+  aSupprimer = signal<number | null>(null);
+  suppressionEnCours = signal(false);
+  erreurSuppression = signal('');
   notificationsActives = signal<boolean | null>(null);
   preferencesEnCours = signal(false);
   erreurPreferences = signal('');
@@ -118,15 +124,57 @@ export class Profil implements OnInit {
     });
   }
 
-  ouvrirFormulaire(): void {
-    this.experienceAjoutee.set(false);
+  ouvrirFormulaire(experience?: Experience): void {
+    if (this.suppressionEnCours() || this.formulaireOuvert()) return;
+
+    this.messageExperience.set('');
+    this.aSupprimer.set(null);
+    if (experience) {
+      this.editionId.set(experience.id);
+      this.formulaire.reset({
+        poste: experience.poste,
+        entreprise: experience.entreprise,
+        anneeDebut: experience.anneeDebut,
+        anneeFin: experience.anneeFin,
+        commentaire: experience.commentaire ?? '',
+      });
+    }
     this.formulaireOuvert.set(true);
   }
 
   fermerFormulaire(): void {
     this.formulaire.reset();
     this.erreurAjout.set('');
+    this.editionId.set(null);
     this.formulaireOuvert.set(false);
+  }
+
+  basculerSuppression(id: number): void {
+    if (this.suppressionEnCours() || this.formulaireOuvert()) return;
+
+    this.messageExperience.set('');
+    this.erreurSuppression.set('');
+    this.aSupprimer.set(this.aSupprimer() === id ? null : id);
+  }
+
+  supprimerExperience(id: number): void {
+    const utilisateur = this.session.utilisateur();
+    if (!utilisateur || this.aSupprimer() !== id || this.suppressionEnCours()) return;
+
+    this.suppressionEnCours.set(true);
+    this.erreurSuppression.set('');
+    this.utilisateurService.supprimerExperience(utilisateur.userId, id).subscribe({
+      next: () => {
+        this.experiences.update((experiences) => experiences.filter((experience) => experience.id !== id));
+        this.suppressionEnCours.set(false);
+        this.aSupprimer.set(null);
+        this.messageExperience.set('Expérience supprimée.');
+      },
+      error: (erreur) => {
+        this.erreurSuppression.set(messageErreur(erreur, 'Impossible de supprimer cette expérience.'));
+        this.suppressionEnCours.set(false);
+      },
+    });
   }
 
   champInvalide(nom: 'poste' | 'entreprise' | 'anneeDebut' | 'anneeFin'): boolean {
@@ -134,7 +182,7 @@ export class Profil implements OnInit {
     return champ.touched && champ.invalid;
   }
 
-  ajouterExperience(): void {
+  enregistrerExperience(): void {
     const utilisateur = this.session.utilisateur();
     if (!utilisateur || this.envoiEnCours()) return;
 
@@ -150,21 +198,28 @@ export class Profil implements OnInit {
     }
 
     this.envoiEnCours.set(true);
-    this.utilisateurService.ajouterExperience(utilisateur.userId, {
+    const id = this.editionId();
+    const donnees = {
       poste: poste.trim(),
       entreprise: entreprise.trim(),
       anneeDebut,
       anneeFin,
       commentaire: commentaire.trim() || null,
-    }).subscribe({
+    };
+    const requete = id === null
+      ? this.utilisateurService.ajouterExperience(utilisateur.userId, donnees)
+      : this.utilisateurService.modifierExperience(utilisateur.userId, id, donnees);
+    requete.subscribe({
       next: (experience) => {
-        this.experiences.update((experiences) => [...experiences, experience]);
+        this.experiences.update((experiences) => id === null
+          ? [...experiences, experience]
+          : experiences.map((element) => element.id === id ? experience : element));
         this.envoiEnCours.set(false);
         this.fermerFormulaire();
-        this.experienceAjoutee.set(true);
+        this.messageExperience.set(id === null ? 'Expérience ajoutée.' : 'Expérience modifiée.');
       },
       error: (erreur) => {
-        this.erreurAjout.set(messageErreur(erreur, "L’expérience n’a pas pu être ajoutée."));
+        this.erreurAjout.set(messageErreur(erreur, 'Impossible d’enregistrer cette expérience.'));
         this.envoiEnCours.set(false);
       },
     });

@@ -25,6 +25,14 @@ export class UtilisateurService {
     return this.http.post<Experience>(`/api/users/${userId}/experiences`, experience);
   }
 
+  modifierExperience(userId: number, experienceId: number, experience: NouvelleExperience): Observable<Experience> {
+    return this.http.put<Experience>(`/api/users/${userId}/experiences/${experienceId}`, experience);
+  }
+
+  supprimerExperience(userId: number, experienceId: number): Observable<void> {
+    return this.http.delete<void>(`/api/users/${userId}/experiences/${experienceId}`);
+  }
+
   // GET /api/users/{id}/formations
   formations(userId: number): Observable<Formation[]> {
     return this.http.get<Formation[]>(`/api/users/${userId}/formations`);
@@ -32,5 +40,13 @@ export class UtilisateurService {
 
   ajouterFormation(userId: number, formation: NouvelleFormation): Observable<Formation> {
     return this.http.post<Formation>(`/api/users/${userId}/formations`, formation);
+  }
+
+  modifierFormation(userId: number, formationId: number, formation: NouvelleFormation): Observable<Formation> {
+    return this.http.put<Formation>(`/api/users/${userId}/formations/${formationId}`, formation);
+  }
+
+  supprimerFormation(userId: number, formationId: number): Observable<void> {
+    return this.http.delete<void>(`/api/users/${userId}/formations/${formationId}`);
   }
 }

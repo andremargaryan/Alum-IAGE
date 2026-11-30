@@ -12,6 +12,7 @@ public class FormationResponseDto {
     private Integer id;
     private Integer etablissementId;
     private String etablissementNom;
+    private String intituleDiplome;
     private Integer parcoursId;         // null si pas de parcours
     private String parcoursCode;        // "IBI"
     private String parcoursIntitule;    // "Intelligent Business Informatics"
@@ -23,8 +24,14 @@ public class FormationResponseDto {
     public static FormationResponseDto from(Formation formation) {
         FormationResponseDto dto = new FormationResponseDto();
         dto.setId(formation.getId());
-        dto.setEtablissementId(formation.getEtablissement().getId());
-        dto.setEtablissementNom(formation.getEtablissement().getNom());
+        if (formation.getEtablissement() != null) {
+            dto.setEtablissementId(formation.getEtablissement().getId());
+            dto.setEtablissementNom(formation.getEtablissement().getNom());
+            dto.setIntituleDiplome("Master MIAGE");
+        } else {
+            dto.setEtablissementNom(formation.getEtablissementLibre());
+            dto.setIntituleDiplome(formation.getIntituleDiplome());
+        }
         if (formation.getParcours() != null) {
             dto.setParcoursId(formation.getParcours().getId());
             dto.setParcoursCode(formation.getParcours().getCode());

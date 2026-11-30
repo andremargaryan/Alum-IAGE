@@ -1,7 +1,7 @@
 <section class="carte section-parcours" aria-labelledby="titre-formations">
   <header class="bloc-entete section-parcours-entete">
     <h2 id="titre-formations">Formations</h2>
-    @if (!chargement() && !erreurChargement() && !formulaireOuvert()) {
+    @if (!chargement() && !erreurChargement() && !formulaireOuvert() && !suppressionEnCours()) {
       <button class="bouton bouton-doux" type="button" (click)="ouvrirFormulaire()">
         <span aria-hidden="true">+</span> Ajouter une formation
       </button>
@@ -14,31 +14,66 @@
     <p class="message-erreur" role="alert">Impossible de charger tes formations.</p>
     <button class="bouton bouton-discret" type="button" (click)="charger()">Réessayer</button>
   } @else {
-    @if (formulaireOuvert()) {
-      <form class="formulaire-parcours" [formGroup]="formulaire" (ngSubmit)="ajouter()">
-        <h3>Nouveau cursus MIAGE</h3>
+    <ng-template #formulaireParcours>
+      <form class="formulaire-parcours" [formGroup]="formulaire" (ngSubmit)="enregistrerFormation()">
+        <h3>{{ editionId() === null ? 'Nouvelle formation' : 'Modifier la formation' }}</h3>
         <fieldset [disabled]="envoiEnCours()" aria-label="Informations sur la formation">
-          <label class="champ">
-            <span>Université</span>
-            <select formControlName="etablissementId" (change)="formulaire.controls.parcoursId.reset()" required>
-              <option [ngValue]="null" disabled>Choisir une université</option>
-              @for (universite of universites; track universite.id) {
-                <option [ngValue]="universite.id">{{ universite.nom }}</option>
-              }
-            </select>
-            @if (formulaire.controls.etablissementId.touched && formulaire.controls.etablissementId.invalid) {
-              <small class="erreur-champ">Choisis une université.</small>
-            }
-          </label>
-          @if (parcoursProposes().length) {
+          <fieldset class="choix-formation">
+            <legend>Type de formation</legend>
+            <label class="option-formation">
+              <input type="radio" formControlName="type" value="MIAGE" (change)="changerType('MIAGE')" />
+              <span>
+                <strong>Cursus MIAGE</strong>
+                <small>Université du réseau</small>
+              </span>
+            </label>
+            <label class="option-formation">
+              <input type="radio" formControlName="type" value="AUTRE" (change)="changerType('AUTRE')" />
+              <span>
+                <strong>Autre diplôme</strong>
+                <small>Licence, master, BTS…</small>
+              </span>
+            </label>
+          </fieldset>
+
+          @if (formulaire.controls.type.value === 'MIAGE') {
             <label class="champ">
-              <span>Spécialité <em>(facultative)</em></span>
-              <select formControlName="parcoursId">
-                <option [ngValue]="null">Aucune spécialité sélectionnée</option>
-                @for (parcours of parcoursProposes(); track parcours.id) {
-                  <option [ngValue]="parcours.id">{{ parcours.nom }}</option>
+              <span>Université</span>
+              <select formControlName="etablissementId" (change)="formulaire.controls.parcoursId.reset()" required>
+                <option [ngValue]="null" disabled>Choisir une université</option>
+                @for (universite of universites(); track universite.id) {
+                  <option [ngValue]="universite.id">{{ universite.nom }}</option>
                 }
               </select>
+              @if (formulaire.controls.etablissementId.touched && formulaire.controls.etablissementId.invalid) {
+                <small class="erreur-champ">Choisis une université.</small>
+              }
+            </label>
+            @if (parcoursProposes().length) {
+              <label class="champ">
+                <span>Spécialité <em>(facultative)</em></span>
+                <select formControlName="parcoursId">
+                  <option [ngValue]="null">Aucune spécialité sélectionnée</option>
+                  @for (parcours of parcoursProposes(); track parcours.id) {
+                    <option [ngValue]="parcours.id">{{ parcours.nom }}</option>
+                  }
+                </select>
+              </label>
+            }
+          } @else {
+            <label class="champ">
+              <span>Intitulé du diplôme</span>
+              <input type="text" formControlName="intituleDiplome" maxlength="150" placeholder="Ex. Licence informatique" required />
+              @if (formulaire.controls.intituleDiplome.touched && formulaire.controls.intituleDiplome.invalid) {
+                <small class="erreur-champ">Indique l’intitulé du diplôme.</small>
+              }
+            </label>
+            <label class="champ">
+              <span>École ou université</span>
+              <input type="text" formControlName="etablissementLibre" maxlength="150" placeholder="Ex. Université de Lille" required />
+              @if (formulaire.controls.etablissementLibre.touched && formulaire.controls.etablissementLibre.invalid) {
+                <small class="erreur-champ">Indique le nom de l’établissement.</small>
+              }
             </label>
           }
           <div class="ligne-champs">
@@ -73,10 +108,14 @@
           </div>
         </fieldset>
       </form>
+    </ng-template>
+
+    @if (formulaireOuvert() && editionId() === null) {
+      <ng-container [ngTemplateOutlet]="formulaireParcours" />
     }
 
-    @if (formationAjoutee()) {
-      <p class="ajout-confirme" role="status">Formation ajoutée.</p>
+    @if (messageFormation()) {
+      <p class="ajout-confirme" role="status">{{ messageFormation() }}</p>
     }
 
     @if (formations().length) {
@@ -85,24 +124,40 @@
           <li class="frise-element">
             <div class="frise-entete">
               <div>
-                <h3>Master MIAGE@if (formation.parcoursCode) { · {{ formation.parcoursCode }}}</h3>
+                <h3>{{ formation.intituleDiplome || 'Master MIAGE' }}@if (formation.parcoursCode) { · {{ formation.parcoursCode }}}</h3>
                 <p class="frise-sous-titre">{{ formation.etablissementNom }}</p>
               </div>
-              <span class="frise-dates">
-                @if (formation.anneeFin === null) {
-                  Depuis {{ formation.anneeDebut }}
-                } @else if (formation.anneeDebut === formation.anneeFin) {
-                  {{ formation.anneeDebut }}
-                } @else {
-                  {{ formation.anneeDebut }} – {{ formation.anneeFin }}
+              <div class="frise-actions">
+                <span class="frise-dates">
+                  @if (formation.anneeFin === null) {
+                    Depuis {{ formation.anneeDebut }}
+                  } @else if (formation.anneeDebut === formation.anneeFin) {
+                    {{ formation.anneeDebut }}
+                  } @else {
+                    {{ formation.anneeDebut }} – {{ formation.anneeFin }}
+                  }
+                </span>
+                @if (editionId() !== formation.id) {
+                  <app-actions-parcours
+                    [libelle]="(formation.intituleDiplome || 'Master MIAGE') + (formation.parcoursCode ? ' · ' + formation.parcoursCode : '')"
+                    [desactive]="formulaireOuvert() || suppressionEnCours()"
+                    [suppressionEnCours]="suppressionEnCours() && aSupprimer() === formation.id"
+                    [erreur]="erreurSuppression()"
+                    (modifier)="ouvrirFormulaire(formation)"
+                    (basculerConfirmation)="basculerSuppression(formation.id)"
+                    (supprimer)="supprimerFormation(formation.id)"
+                  />
                 }
-              </span>
+              </div>
             </div>
             @if (formation.parcoursIntitule) {
               <p class="frise-sous-titre">{{ formation.parcoursIntitule }}</p>
             }
             @if (formation.commentaire) {
               <p class="frise-commentaire">{{ formation.commentaire }}</p>
+            }
+            @if (editionId() === formation.id) {
+              <ng-container [ngTemplateOutlet]="formulaireParcours" />
             }
           </li>
         }

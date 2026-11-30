@@ -87,6 +87,10 @@
   }
 }
 
+.frise-element .formulaire-parcours {
+  margin: 12px 0 0;
+}
+
 .frise-entete {
   display: flex;
   justify-content: space-between;
@@ -96,6 +100,13 @@
     margin: 0;
     font-size: 1rem;
   }
+}
+
+.frise-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .frise-dates {

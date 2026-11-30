@@ -81,7 +81,7 @@
           }
           @for (formation of formations(); track formation.id) {
             <div class="frise-element">
-              <strong>Master MIAGE @if (formation.parcoursCode) { · {{ formation.parcoursCode }}}</strong>
+              <strong>{{ formation.intituleDiplome || 'Master MIAGE' }}@if (formation.parcoursCode) { · {{ formation.parcoursCode }}}</strong>
               <span class="detail">{{ formation.etablissementNom }} · {{ formation.anneeDebut }} – {{ formation.anneeFin ?? 'en cours' }}</span>
               @if (formation.parcoursIntitule) {
                 <p class="citation">{{ formation.parcoursIntitule }}</p>
