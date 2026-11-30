@@ -28,7 +28,7 @@
       <ul class="liste-membres">
         @for (membre of membresAffiches(); track membre.id) {
           <li>
-            <button type="button" class="carte membre" [class.selectionne]="selection()?.id === membre.id" (click)="choisir(membre)">
+            <button type="button" class="carte membre" [attr.id]="'membre-' + membre.id" [class.selectionne]="selection()?.id === membre.id" (click)="choisir(membre)">
               <app-avatar [initiales]="initiales(membre.prenom, membre.nom)" [teinte]="teinteAvatar(membre.id)" />
               <span class="membre-texte">
                 <strong>{{ membre.prenom }} {{ membre.nom }}@if (estMoi(membre)) { <em>(moi)</em>}</strong>
