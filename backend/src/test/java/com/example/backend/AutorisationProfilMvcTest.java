@@ -26,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -119,7 +120,36 @@ class AutorisationProfilMvcTest {
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/users/1/formations").header("Authorization", "Bearer membre")
                         .contentType(MediaType.APPLICATION_JSON).content(FORMATION))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.intituleDiplome").value("Master MIAGE"));
+    }
+
+    @Test
+    void unAutreDiplomePeutEtreAjouteAvecSesLibelles() throws Exception {
+        when(formations.save(any())).thenAnswer(requete -> requete.getArgument(0));
+        String licence = """
+                {"intituleDiplome":" Licence informatique ","etablissementLibre":" Université de Lille ",
+                 "anneeDebut":2021,"anneeFin":2024}
+                """;
+        mvc.perform(post("/api/users/1/formations").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(licence))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.intituleDiplome").value("Licence informatique"))
+                .andExpect(jsonPath("$.etablissementNom").value("Université de Lille"));
+        verifyNoInteractions(etablissements);
+    }
+
+    @Test
+    void uneFormationIncompleteOuAmbigueEstRefusee() throws Exception {
+        for (String formation : List.of(
+                "{\"anneeDebut\":2021,\"intituleDiplome\":\"Licence\"}",
+                "{\"anneeDebut\":2021,\"etablissementId\":1,\"intituleDiplome\":\"Licence\"}",
+                "{\"anneeDebut\":2021,\"parcoursId\":1,\"intituleDiplome\":\"Licence\",\"etablissementLibre\":\"École\"}")) {
+            mvc.perform(post("/api/users/1/formations").header("Authorization", "Bearer membre")
+                            .contentType(MediaType.APPLICATION_JSON).content(formation))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(formations, etablissements);
     }
 
     @Test

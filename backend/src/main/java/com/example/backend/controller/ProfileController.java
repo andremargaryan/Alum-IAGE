@@ -7,13 +7,14 @@ import com.example.backend.dto.response.FormationResponseDto;
 import com.example.backend.security.JwtInterceptor;
 import com.example.backend.security.UtilisateurConnecte;
 import com.example.backend.service.ProfileService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// Profil alumni : expériences et cursus MIAGE d'un utilisateur.
+// Profil alumni : expériences et formations d'un utilisateur.
 // Le contrôleur ne contient aucune règle métier : il reçoit la requête et passe la main au service.
 @RestController
 @RequestMapping("/api/users/{userId}")
@@ -39,7 +40,7 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.CREATED)                       // 201
     public FormationResponseDto addFormation(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
                                              @PathVariable("userId") Integer userId,
-                                             @RequestBody FormationDto dto) {
+                                             @Valid @RequestBody FormationDto dto) {
         return profileService.addFormation(moi.userId(), userId, dto);
     }
 

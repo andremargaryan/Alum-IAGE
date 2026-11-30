@@ -8,6 +8,7 @@
 --       catégories en table (une liste par type de post) ; type de post + triggers
 --       qui protègent l'héritage ; compteurs supprimés (COUNT / post_like) ;
 --       liste d'attente ordonnée par date ; suppression logique des comptes.
+--  Sillage : prise en charge des diplômes saisis librement dans formation.
 -- =====================================================================
 
 SET NAMES utf8mb4;   -- les fichiers sont en UTF-8 : sans cette ligne, les accents sont mal lus
@@ -94,12 +95,14 @@ CREATE TABLE parcours (
     CONSTRAINT fk_parcours_etab FOREIGN KEY (etablissement_id) REFERENCES etablissement (etablissement_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- Formation = le cursus Master MIAGE d'un utilisateur (0..n : M1 et M2 peuvent se faire dans deux universités)
+-- Formations : cursus MIAGE du référentiel et diplômes saisis librement
 CREATE TABLE formation (
     formation_id      INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     user_id           INT UNSIGNED  NOT NULL,
-    etablissement_id  INT UNSIGNED  NOT NULL,
+    etablissement_id  INT UNSIGNED  NULL,
     parcours_id       INT UNSIGNED  NULL,              -- NULL si le parcours n'est pas (encore) dans la liste
+    intitule_diplome   VARCHAR(150)  NULL,
+    etablissement_libre VARCHAR(150) NULL,
     annee_debut       SMALLINT      NOT NULL,
     annee_fin         SMALLINT      NULL,              -- NULL = en cours ; sinon = promo
     commentaire       TEXT          NULL,
@@ -112,7 +115,12 @@ CREATE TABLE formation (
     -- le parcours doit appartenir à l'université choisie
     CONSTRAINT fk_formation_parcours FOREIGN KEY (parcours_id, etablissement_id)
         REFERENCES parcours (parcours_id, etablissement_id) ON DELETE RESTRICT,
-    CONSTRAINT ck_formation_annees CHECK (annee_fin IS NULL OR annee_fin >= annee_debut)
+    CONSTRAINT ck_formation_annees CHECK (annee_fin IS NULL OR annee_fin >= annee_debut),
+    CONSTRAINT ck_formation_origine CHECK (
+        (etablissement_id IS NOT NULL AND intitule_diplome IS NULL AND etablissement_libre IS NULL)
+        OR (etablissement_id IS NULL AND parcours_id IS NULL
+            AND intitule_diplome IS NOT NULL AND etablissement_libre IS NOT NULL)
+    )
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

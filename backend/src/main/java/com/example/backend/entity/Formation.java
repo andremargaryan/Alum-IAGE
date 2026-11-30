@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-// Le cursus Master MIAGE d'un utilisateur : université + parcours + années
+// Un cursus MIAGE du référentiel ou un diplôme renseigné librement.
 @Entity
 @Table(name = "formation")
 @Getter
@@ -26,7 +26,7 @@ public class Formation {
     private User user;
 
     @ToString.Exclude
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "etablissement_id")
     private Etablissement etablissement;
 
@@ -35,6 +35,12 @@ public class Formation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parcours_id")
     private Parcours parcours;
+
+    @Column(name = "intitule_diplome", length = 150)
+    private String intituleDiplome;
+
+    @Column(name = "etablissement_libre", length = 150)
+    private String etablissementLibre;
 
     @Column(name = "annee_debut", nullable = false)
     private Short anneeDebut;

@@ -24,7 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-// Logique métier du profil alumni : expériences professionnelles et cursus MIAGE.
+// Logique métier du profil alumni : expériences professionnelles et formations.
 // Les erreurs sont levées avec ResponseStatusException : Spring les transforme en réponse HTTP (404, 400...).
 @Service
 @RequiredArgsConstructor   // Lombok : génère le constructeur qui injecte les champs final ci-dessous
@@ -65,16 +65,41 @@ public class ProfileService {
                 .toList();
     }
 
-    // ------------------------------------------------------------ Formations (cursus MIAGE)
+    // ------------------------------------------------------------ Formations
 
     @Transactional
     public FormationResponseDto addFormation(Integer acteurId, Integer userId, FormationDto dto) {
         User user = autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
         verifierAnnees(dto.getAnneeDebut(), dto.getAnneeFin());
 
-        if (dto.getEtablissementId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'université (etablissementId) est obligatoire");
+        Formation formation = new Formation();
+        formation.setUser(user);
+        formation.setAnneeDebut(dto.getAnneeDebut());
+        formation.setAnneeFin(dto.getAnneeFin());
+        formation.setCommentaire(dto.getCommentaire());
+
+        if (dto.getEtablissementId() != null) {
+            renseignerCursusMiage(formation, dto);
+        } else {
+            if (dto.getParcoursId() != null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Choisissez une université du référentiel pour indiquer une spécialité MIAGE.");
+            }
+            verifierTexteObligatoire(dto.getIntituleDiplome(), "intitulé du diplôme");
+            verifierTexteObligatoire(dto.getEtablissementLibre(), "école ou université");
+            formation.setIntituleDiplome(dto.getIntituleDiplome().strip());
+            formation.setEtablissementLibre(dto.getEtablissementLibre().strip());
         }
+
+        return FormationResponseDto.from(formationRepository.save(formation));
+    }
+
+    private void renseignerCursusMiage(Formation formation, FormationDto dto) {
+        if (dto.getIntituleDiplome() != null || dto.getEtablissementLibre() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Choisissez un cursus MIAGE ou renseignez un autre diplôme.");
+        }
+
         Etablissement etablissement = etablissementRepository.findById(dto.getEtablissementId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Université introuvable : " + dto.getEtablissementId()));
@@ -91,15 +116,8 @@ public class ProfileService {
             }
         }
 
-        Formation formation = new Formation();
-        formation.setUser(user);
         formation.setEtablissement(etablissement);
         formation.setParcours(parcours);
-        formation.setAnneeDebut(dto.getAnneeDebut());
-        formation.setAnneeFin(dto.getAnneeFin());
-        formation.setCommentaire(dto.getCommentaire());
-
-        return FormationResponseDto.from(formationRepository.save(formation));
     }
 
     @Transactional(readOnly = true)
