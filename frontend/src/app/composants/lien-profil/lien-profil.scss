@@ -17,6 +17,7 @@
 }
 
 .apercu-profil {
+  display: none;
   // Le lien fourni à showPopover sert de point d’ancrage.
   position-area: block-end span-inline-end;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
@@ -34,6 +35,8 @@
   white-space: normal;
   text-align: left;
   overflow-wrap: anywhere;
+
+  &:popover-open { display: block; }
 }
 
 .apercu-contenu {
