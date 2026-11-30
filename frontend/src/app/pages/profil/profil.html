@@ -128,32 +128,34 @@
                   <h3>{{ experience.poste }}</h3>
                   <p class="frise-sous-titre">{{ experience.entreprise }}</p>
                 </div>
-                <span class="frise-dates">
-                  @if (experience.anneeFin === null) {
-                    Depuis {{ experience.anneeDebut }}
-                  } @else if (experience.anneeDebut === experience.anneeFin) {
-                    {{ experience.anneeDebut }}
-                  } @else {
-                    {{ experience.anneeDebut }} – {{ experience.anneeFin }}
+                <div class="frise-actions">
+                  <span class="frise-dates">
+                    @if (experience.anneeFin === null) {
+                      Depuis {{ experience.anneeDebut }}
+                    } @else if (experience.anneeDebut === experience.anneeFin) {
+                      {{ experience.anneeDebut }}
+                    } @else {
+                      {{ experience.anneeDebut }} – {{ experience.anneeFin }}
+                    }
+                  </span>
+                  @if (editionId() !== experience.id) {
+                    <app-actions-parcours
+                      [libelle]="experience.poste"
+                      [desactive]="formulaireOuvert() || suppressionEnCours()"
+                      [suppressionEnCours]="suppressionEnCours() && aSupprimer() === experience.id"
+                      [erreur]="erreurSuppression()"
+                      (modifier)="ouvrirFormulaire(experience)"
+                      (basculerConfirmation)="basculerSuppression(experience.id)"
+                      (supprimer)="supprimerExperience(experience.id)"
+                    />
                   }
-                </span>
+                </div>
               </div>
               @if (experience.commentaire) {
                 <p class="frise-commentaire">{{ experience.commentaire }}</p>
               }
               @if (editionId() === experience.id) {
                 <ng-container [ngTemplateOutlet]="formulaireParcours" />
-              } @else {
-                <app-actions-parcours
-                  [libelle]="experience.poste"
-                  [confirmation]="aSupprimer() === experience.id"
-                  [desactive]="formulaireOuvert() || (suppressionEnCours() && aSupprimer() !== experience.id)"
-                  [suppressionEnCours]="suppressionEnCours() && aSupprimer() === experience.id"
-                  [erreur]="erreurSuppression()"
-                  (modifier)="ouvrirFormulaire(experience)"
-                  (basculerConfirmation)="basculerSuppression(experience.id)"
-                  (supprimer)="supprimerExperience(experience.id)"
-                />
               }
             </li>
           }

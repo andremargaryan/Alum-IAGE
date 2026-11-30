@@ -127,15 +127,28 @@
                 <h3>{{ formation.intituleDiplome || 'Master MIAGE' }}@if (formation.parcoursCode) { · {{ formation.parcoursCode }}}</h3>
                 <p class="frise-sous-titre">{{ formation.etablissementNom }}</p>
               </div>
-              <span class="frise-dates">
-                @if (formation.anneeFin === null) {
-                  Depuis {{ formation.anneeDebut }}
-                } @else if (formation.anneeDebut === formation.anneeFin) {
-                  {{ formation.anneeDebut }}
-                } @else {
-                  {{ formation.anneeDebut }} – {{ formation.anneeFin }}
+              <div class="frise-actions">
+                <span class="frise-dates">
+                  @if (formation.anneeFin === null) {
+                    Depuis {{ formation.anneeDebut }}
+                  } @else if (formation.anneeDebut === formation.anneeFin) {
+                    {{ formation.anneeDebut }}
+                  } @else {
+                    {{ formation.anneeDebut }} – {{ formation.anneeFin }}
+                  }
+                </span>
+                @if (editionId() !== formation.id) {
+                  <app-actions-parcours
+                    [libelle]="(formation.intituleDiplome || 'Master MIAGE') + (formation.parcoursCode ? ' · ' + formation.parcoursCode : '')"
+                    [desactive]="formulaireOuvert() || suppressionEnCours()"
+                    [suppressionEnCours]="suppressionEnCours() && aSupprimer() === formation.id"
+                    [erreur]="erreurSuppression()"
+                    (modifier)="ouvrirFormulaire(formation)"
+                    (basculerConfirmation)="basculerSuppression(formation.id)"
+                    (supprimer)="supprimerFormation(formation.id)"
+                  />
                 }
-              </span>
+              </div>
             </div>
             @if (formation.parcoursIntitule) {
               <p class="frise-sous-titre">{{ formation.parcoursIntitule }}</p>
@@ -145,17 +158,6 @@
             }
             @if (editionId() === formation.id) {
               <ng-container [ngTemplateOutlet]="formulaireParcours" />
-            } @else {
-              <app-actions-parcours
-                [libelle]="formation.intituleDiplome || 'Master MIAGE'"
-                [confirmation]="aSupprimer() === formation.id"
-                [desactive]="formulaireOuvert() || (suppressionEnCours() && aSupprimer() !== formation.id)"
-                [suppressionEnCours]="suppressionEnCours() && aSupprimer() === formation.id"
-                [erreur]="erreurSuppression()"
-                (modifier)="ouvrirFormulaire(formation)"
-                (basculerConfirmation)="basculerSuppression(formation.id)"
-                (supprimer)="supprimerFormation(formation.id)"
-              />
             }
           </li>
         }

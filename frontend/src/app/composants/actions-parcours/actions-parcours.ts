@@ -7,7 +7,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class ActionsParcours {
   @Input({ required: true }) libelle!: string;
-  @Input() confirmation = false;
   @Input() desactive = false;
   @Input() suppressionEnCours = false;
   @Input() erreur = '';
@@ -15,4 +14,11 @@ export class ActionsParcours {
   @Output() modifier = new EventEmitter<void>();
   @Output() basculerConfirmation = new EventEmitter<void>();
   @Output() supprimer = new EventEmitter<void>();
+
+  annulerSuppression(dialogue: HTMLDialogElement): void {
+    if (this.suppressionEnCours) return;
+
+    dialogue.close();
+    this.basculerConfirmation.emit();
+  }
 }

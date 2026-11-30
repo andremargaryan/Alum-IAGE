@@ -1,30 +1,45 @@
 <div class="actions">
-  @if (!confirmation) {
-    <button class="bouton bouton-discret" type="button" [disabled]="desactive" (click)="modifier.emit()"
-      [attr.aria-label]="'Modifier ' + libelle">Modifier</button>
-  }
   <button
-    class="bouton"
-    [class.bouton-discret]="!confirmation"
-    [class.bouton-doux]="confirmation"
+    class="bouton bouton-discret bouton-icone"
     type="button"
-    [disabled]="desactive || suppressionEnCours"
-    [attr.aria-expanded]="confirmation"
-    [attr.aria-label]="confirmation ? 'Annuler la suppression' : 'Supprimer ' + libelle"
-    (click)="basculerConfirmation.emit()"
+    title="Modifier"
+    [attr.aria-label]="'Modifier ' + libelle"
+    [disabled]="desactive"
+    (click)="modifier.emit()"
   >
-    {{ confirmation ? 'Annuler' : 'Supprimer' }}
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11z" />
+    </svg>
+  </button>
+  <button
+    class="bouton bouton-discret bouton-icone bouton-supprimer"
+    type="button"
+    title="Supprimer"
+    aria-haspopup="dialog"
+    [attr.aria-label]="'Supprimer ' + libelle"
+    [disabled]="desactive"
+    (click)="basculerConfirmation.emit(); confirmation.showModal()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
+    </svg>
   </button>
 </div>
 
-@if (confirmation) {
-  <div class="confirmation">
-    <p role="status">Supprimer « {{ libelle }} » de ton parcours ?</p>
-    @if (erreur) {
-      <p class="message-erreur" role="alert">{{ erreur }}</p>
-    }
-    <button class="bouton bouton-plein" type="button" [disabled]="desactive || suppressionEnCours" (click)="supprimer.emit()">
-      {{ suppressionEnCours ? 'Suppression…' : 'Confirmer la suppression' }}
+<dialog #confirmation class="confirmation" [attr.aria-label]="'Confirmer la suppression de ' + libelle"
+  (cancel)="$event.preventDefault(); annulerSuppression(confirmation)"
+>
+  <h3>Supprimer cette entrée ?</h3>
+  <p>« {{ libelle }} » sera retiré de ton parcours.</p>
+  @if (erreur) {
+    <p class="message-erreur" role="alert">{{ erreur }}</p>
+  }
+  <div class="confirmation-actions">
+    <button class="bouton bouton-doux" type="button" autofocus [disabled]="suppressionEnCours"
+      (click)="annulerSuppression(confirmation)"
+    >Annuler</button>
+    <button class="bouton bouton-danger" type="button" [disabled]="suppressionEnCours" (click)="supprimer.emit()">
+      {{ suppressionEnCours ? 'Suppression…' : 'Supprimer' }}
     </button>
   </div>
-}
+</dialog>

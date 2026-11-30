@@ -102,6 +102,13 @@
   }
 }
 
+.frise-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .frise-dates {
   color: var(--texte-doux);
   font-size: 0.85rem;
