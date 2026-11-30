@@ -1,5 +1,6 @@
 package com.example.backend.controller;
 
+import com.example.backend.dto.InformationsProfilDto;
 import com.example.backend.dto.PreferencesUtilisateurDto;
 import com.example.backend.dto.UserRegistrationDto;
 import com.example.backend.dto.UserResponseDto;
@@ -60,6 +61,13 @@ public class UserController {
             @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
             @Valid @RequestBody PreferencesUtilisateurDto preferences) {
         return userService.updatePreferences(moi.userId(), preferences);
+    }
+
+    @PatchMapping("/me/profil")
+    public UserResponseDto modifierMonProfil(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @Valid @RequestBody InformationsProfilDto informations) {
+        return userService.modifierMonProfil(moi.userId(), informations);
     }
 
     @PutMapping("/{id}")

@@ -2,11 +2,6 @@
   max-width: 1120px;
 }
 
-.retour {
-  display: inline-block;
-  margin-bottom: 16px;
-}
-
 .entete-evenement {
   padding: 26px clamp(20px, 4vw, 36px);
   background: linear-gradient(135deg, var(--fond-teinte, var(--bleu-fond)), var(--carte) 82%);

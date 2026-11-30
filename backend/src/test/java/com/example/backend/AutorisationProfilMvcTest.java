@@ -28,6 +28,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -125,6 +126,61 @@ class AutorisationProfilMvcTest {
                         .contentType(MediaType.APPLICATION_JSON).content(FORMATION))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.intituleDiplome").value("Master MIAGE"));
+    }
+
+    @Test
+    void leFormulairePersonnelNAgitQueSurLeCompteConnecteEtSesInformations() throws Exception {
+        membre.setDateNaissance(LocalDate.of(2000, 1, 2));
+        membre.setNotificationsActives(false);
+        String informations = """
+                {"prenom":" Camille ","nom":"Martin","ville":" ","userId":2,
+                 "dateNaissance":null,"notificationsActives":true}
+                """;
+
+        mvc.perform(patch("/users/me/profil").header("Authorization", "Bearer membre")
+                        .contentType(MediaType.APPLICATION_JSON).content(informations))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.prenom").value("Camille"));
+        assertThat(membre.getVille()).isNull();
+        assertThat(membre.getDateNaissance()).isEqualTo(LocalDate.of(2000, 1, 2));
+        assertThat(membre.isNotificationsActives()).isFalse();
+
+        mvc.perform(patch("/users/me/profil").header("Authorization", "Bearer inactif")
+                        .contentType(MediaType.APPLICATION_JSON).content(informations))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void lapercuPrefereLePosteActuelPuisLaMiage() throws Exception {
+        Experience experience = new Experience();
+        experience.setId(7);
+        experience.setAnneeDebut((short) 2025);
+        experience.setEntreprise("Atelier");
+        experience.setPoste("Développement");
+        when(experiences.findByUserId(1)).thenReturn(List.of(experience));
+
+        mvc.perform(get("/api/users/1/apercu").header("Authorization", "Bearer membre"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.detail").value("Développement chez Atelier"))
+                .andExpect(jsonPath("$.email").doesNotExist());
+        verifyNoInteractions(formations);
+
+        experience.setAnneeFin((short) 2026);
+        Etablissement universite = new Etablissement();
+        universite.setNom("Université de Lille");
+        Formation miage = new Formation();
+        miage.setId(8);
+        miage.setAnneeDebut((short) 2024);
+        miage.setEtablissement(universite);
+        Formation autreDiplome = new Formation();
+        autreDiplome.setId(9);
+        autreDiplome.setAnneeDebut((short) 2026);
+        when(formations.findByUserId(1)).thenReturn(List.of(autreDiplome, miage));
+
+        mvc.perform(get("/api/users/1/apercu").header("Authorization", "Bearer membre"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.detail").value("Master MIAGE · Université de Lille"));
     }
 
     @Test

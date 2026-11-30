@@ -1,7 +1,7 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnDestroy, OnInit, ViewChild, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { forkJoin, skip, Subscription } from 'rxjs';
+import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
+import { forkJoin, Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
 import { Experience, Formation, Utilisateur } from '../../modeles/utilisateur';
 import { initiales, messageErreur, normaliserVille, teinteAvatar } from '../../outils/format';
@@ -10,17 +10,20 @@ import { UtilisateurService } from '../../services/utilisateur.service';
 
 @Component({
   selector: 'app-annuaire',
-  imports: [FormsModule, Avatar],
+  imports: [FormsModule, Avatar, RouterLink],
   templateUrl: './annuaire.html',
   styleUrl: './annuaire.scss',
 })
 export class Annuaire implements OnInit, OnDestroy {
   private utilisateurService = inject(UtilisateurService);
   private session = inject(SessionService);
+  estAdmin = this.session.estAdmin;
   private route = inject(ActivatedRoute);
+  private injector = inject(Injector);
   private requeteProfil?: Subscription;
   private requeteMembres?: Subscription;
   private suiviAdresse?: Subscription;
+  @ViewChild('ficheProfil') ficheProfil?: ElementRef<HTMLElement>;
 
   membres = signal<Utilisateur[]>([]);
   recherche = signal('');
@@ -29,7 +32,7 @@ export class Annuaire implements OnInit, OnDestroy {
   erreur = signal('');
 
   selection = signal<Utilisateur | null>(null);
-  membreDemande = Number(this.route.snapshot.queryParamMap.get('membre'));
+  membreDemande = signal<number | null>(null);
   experiences = signal<Experience[]>([]);
   formations = signal<Formation[]>([]);
   chargementProfil = signal(false);
@@ -70,26 +73,8 @@ export class Annuaire implements OnInit, OnDestroy {
       next: (liste) => {
         this.membres.set(liste);
         this.chargement.set(false);
-        const villeDemandee = normaliserVille(this.route.snapshot.queryParamMap.get('ville') ?? '');
-        const ville = this.villes().find((ville) => normaliserVille(ville) === villeDemandee);
-        this.villeChoisie.set(ville ?? '');
-
-        const profils = this.membresAffiches();
-        const premierProfil = profils.find((membre) => membre.id === this.membreDemande) ?? profils[0];
-        if (premierProfil) {
-          this.choisir(premierProfil);
-          this.faireDefilerVers(premierProfil.id);
-        }
-
-        // Clic sur un autre profil alors qu'on est déjà dans l'annuaire : seule l'adresse change
-        this.suiviAdresse = this.route.queryParamMap.pipe(skip(1)).subscribe((parametres) => {
-          const membre = this.membres().find((m) => m.id === Number(parametres.get('membre')));
-          if (membre) {
-            this.recherche.set('');
-            this.villeChoisie.set('');
-            this.choisir(membre);
-            this.faireDefilerVers(membre.id);
-          }
+        this.suiviAdresse = this.route.queryParamMap.subscribe((parametres) => {
+          this.appliquerAdresse(parametres);
         });
       },
       error: (erreur) => {
@@ -105,6 +90,20 @@ export class Annuaire implements OnInit, OnDestroy {
     this.requeteProfil?.unsubscribe();
   }
 
+  private appliquerAdresse(parametres: ParamMap): void {
+    const id = Number(parametres.get('membre'));
+    const membre = this.membres().find((profil) => profil.id === id);
+    const villeDemandee = normaliserVille(parametres.get('ville') ?? '');
+    const ville = this.villes().find((nom) => normaliserVille(nom) === villeDemandee);
+
+    this.membreDemande.set(membre?.id ?? null);
+    this.recherche.set('');
+    this.villeChoisie.set(membre ? '' : ville ?? '');
+    const profil = membre ?? this.membresAffiches()[0] ?? null;
+    this.choisir(profil);
+    if (membre) this.faireDefilerVers(membre.id);
+  }
+
   changerVille(ville: string): void {
     this.villeChoisie.set(ville);
     const membres = this.membresAffiches();
@@ -113,10 +112,16 @@ export class Annuaire implements OnInit, OnDestroy {
     }
   }
 
+  ouvrirProfil(membre: Utilisateur): void {
+    this.choisir(membre);
+    if (this.petitEcran()) this.faireDefilerVers(membre.id);
+  }
+
   // GET /api/users/{id}/experiences et /formations pour le profil sélectionné
-  choisir(membre: Utilisateur | null): void {
+  private choisir(membre: Utilisateur | null): void {
     // Une réponse tardive ne doit pas remplir la fiche du membre suivant.
     this.requeteProfil?.unsubscribe();
+    if (membre?.id !== this.selection()?.id) this.ficheProfil?.nativeElement.scrollTo({ top: 0 });
     this.selection.set(membre);
     this.experiences.set([]);
     this.formations.set([]);
@@ -138,9 +143,20 @@ export class Annuaire implements OnInit, OnDestroy {
     });
   }
 
-  // La liste peut être longue : on amène le membre demandé à l'écran
+  private petitEcran(): boolean {
+    return window.matchMedia('(max-width: 1100px)').matches;
+  }
+
   private faireDefilerVers(membreId: number): void {
-    setTimeout(() => document.getElementById('membre-' + membreId)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    afterNextRender(() => {
+      if (this.selection()?.id !== membreId) return;
+
+      if (this.petitEcran()) {
+        this.ficheProfil?.nativeElement.scrollIntoView({ block: 'start' });
+      } else {
+        document.getElementById('membre-' + membreId)?.scrollIntoView({ block: 'nearest' });
+      }
+    }, { injector: this.injector });
   }
 
   estMoi(membre: Utilisateur): boolean {

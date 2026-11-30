@@ -21,6 +21,9 @@
 @if (erreur()) {
   <p class="message-erreur" role="alert">{{ erreur() }}</p>
 }
+@if (membreCibleIntrouvable()) {
+  <p class="etat-vide" role="status">Ce membre n’est plus dans la liste.</p>
+}
 
 <div class="carte tableau-admin-conteneur">
   <table class="tableau-admin">
@@ -36,7 +39,8 @@
     </thead>
     <tbody>
       @for (membre of membresAffiches(); track membre.id) {
-        <tr [class.ligne-suspendue]="membre.statut === 'SUSPENDU'">
+        <tr [id]="'admin-membre-' + membre.id" [class.ligne-suspendue]="membre.statut === 'SUSPENDU'"
+            [class.ligne-cible]="membre.id === membreCible" [attr.tabindex]="membre.id === membreCible ? -1 : null">
           <td>
             <app-lien-profil [userId]="membre.id" class="cellule-membre">
               <app-avatar [initiales]="initiales(membre.prenom, membre.nom)" [teinte]="teinteAvatar(membre.id)" taille="petit" />

@@ -81,10 +81,9 @@
 
 // --- Panneau profil ---------------------------------------------------------
 .profil {
-  position: sticky;
-  top: 100px;
   padding: 0;
   overflow: hidden;
+  scroll-margin-top: 100px;
 }
 
 .profil-bandeau {
@@ -106,9 +105,14 @@
     font-size: 1.25rem;
   }
 
-  .bouton {
-    margin-top: 12px;
-  }
+}
+
+.actions-profil {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .sous-titre {
@@ -170,13 +174,28 @@
   color: var(--texte-doux);
 }
 
+@media (width > 1100px) {
+  .colonne-liste,
+  .profil {
+    // Laisse la place à l’en-tête et aux marges de la page.
+    max-height: max(240px, calc(100dvh - 160px));
+  }
+
+  .liste-membres,
+  .profil {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .liste-membres {
+    min-height: 0;
+    padding: 2px 6px 2px 2px;
+  }
+}
+
 @media (max-width: 1100px) {
   .disposition {
     grid-template-columns: 1fr;
-  }
-
-  .profil {
-    position: static;
   }
 
   .fiche-directe {

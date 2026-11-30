@@ -1,6 +1,6 @@
-<a class="bouton bouton-discret retour" [routerLink]="idModifie() ? ['/evenements', idModifie()] : ['/evenements']">
-  ← {{ modeModification() ? "Retour à l'événement" : 'Retour aux événements' }}
-</a>
+<app-lien-retour [destination]="idModifie() ? ['/evenements', idModifie()] : ['/evenements']">
+  {{ modeModification() ? "Retour à l'événement" : 'Retour aux événements' }}
+</app-lien-retour>
 
 @if (chargement()) {
   <p class="carte etat-vide" role="status">Chargement de l'événement…</p>

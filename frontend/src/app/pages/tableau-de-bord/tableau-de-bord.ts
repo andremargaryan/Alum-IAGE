@@ -108,12 +108,9 @@ export class TableauDeBord implements OnInit, OnDestroy {
         this.inscriptions.set({});
         this.evenements.set(prochains);
         this.chargementEvenements.set(false);
-        for (const evenement of prochains) {
-          this.requetesEvenements.add(this.evenementService.monInscription(evenement.id).subscribe({
-            next: (inscription) => this.inscriptions.update((statuts) => ({ ...statuts, [evenement.id]: inscription })),
-            error: () => this.inscriptions.update((statuts) => ({ ...statuts, [evenement.id]: null })),
-          }));
-        }
+        this.requetesEvenements.add(this.evenementService.statutsInscription(prochains).subscribe(({ id, inscription }) => {
+          this.inscriptions.update((statuts) => ({ ...statuts, [id]: inscription }));
+        }));
       },
       error: (erreur) => {
         this.erreurEvenements.set(messageErreur(erreur, 'Impossible de charger les événements.'));

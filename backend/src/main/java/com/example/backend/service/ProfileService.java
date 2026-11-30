@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.dto.request.ExperienceDto;
 import com.example.backend.dto.request.FormationDto;
+import com.example.backend.dto.response.ApercuProfilDto;
 import com.example.backend.dto.response.ExperienceResponseDto;
 import com.example.backend.dto.response.FormationResponseDto;
 import com.example.backend.entity.Etablissement;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Comparator;
 import java.util.List;
 
 // Logique métier du profil alumni : expériences professionnelles et formations.
@@ -36,6 +38,22 @@ public class ProfileService {
     private final EtablissementRepository etablissementRepository;
     private final ParcoursRepository parcoursRepository;
     private final AutorisationProfil autorisationProfil;
+
+    @Transactional(readOnly = true)
+    public ApercuProfilDto apercu(Integer userId) {
+        User membre = trouverUtilisateur(userId);
+        String detail = experienceRepository.findByUserId(userId).stream()
+                .filter(experience -> experience.getAnneeFin() == null)
+                .max(Comparator.comparing(Experience::getAnneeDebut).thenComparing(Experience::getId))
+                .map(experience -> experience.getPoste() + " chez " + experience.getEntreprise())
+                .orElseGet(() -> formationRepository.findByUserId(userId).stream()
+                        .max(Comparator.comparing((Formation formation) -> formation.getEtablissement() != null)
+                                .thenComparing(Formation::getAnneeDebut).thenComparing(Formation::getId))
+                        .map(FormationResponseDto::from)
+                        .map(formation -> formation.getIntituleDiplome() + " · " + formation.getEtablissementNom())
+                        .orElse(null));
+        return new ApercuProfilDto(membre.getPrenom(), membre.getNom(), membre.getVille(), detail);
+    }
 
     // ------------------------------------------------------------ Expériences
 

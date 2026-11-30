@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { LigneAudit, MembreAdmin, Statistiques } from '../modeles/admin';
+import { Observable, map } from 'rxjs';
+import { LigneAudit, MembreAdmin, PageJournal, Statistiques, VueJournal } from '../modeles/admin';
 import { Role } from '../modeles/session';
 
 // Appels de l'espace administrateur. Le backend répond 403 si on n'est pas admin.
@@ -34,8 +34,13 @@ export class AdminService {
     return this.http.get<Statistiques>('/api/admin/statistiques');
   }
 
-  // GET /api/audit : les 100 dernières lignes du journal
-  journal(): Observable<LigneAudit[]> {
-    return this.http.get<LigneAudit[]>('/api/audit');
+  journal(vue: VueJournal, jours: number, avantId: number | null): Observable<PageJournal> {
+    return this.http.get<LigneAudit[]>('/api/audit', {
+      params: { vue, jours, avantId: avantId ?? 0, taille: 25 },
+      observe: 'response',
+    }).pipe(map((reponse) => ({
+      lignes: reponse.body ?? [],
+      prochainCurseur: Number(reponse.headers.get('X-Prochain-Curseur')) || null,
+    })));
   }
 }

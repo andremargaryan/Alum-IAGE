@@ -57,23 +57,20 @@
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
+}
 
-  a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 10px 4px 4px;
-    border-radius: var(--rayon);
-    background: var(--fond);
-    color: var(--encre);
-    font-size: 0.85rem;
-    text-decoration: none;
-    overflow-wrap: anywhere;
+.pastille-membre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: var(--rayon);
+  background: var(--fond);
+  color: var(--encre);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
 
-    &:hover {
-      text-decoration: underline;
-    }
-  }
+  &:hover { text-decoration: underline; }
 }
 
 .lien-annuaire {

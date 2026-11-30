@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
 import { LienProfil } from '../../composants/lien-profil/lien-profil';
+import { LienRetour } from '../../composants/lien-retour/lien-retour';
 import { teinteCategorie } from '../../modeles/categories';
 import { Commentaire, Sujet } from '../../modeles/forum';
 import { datePublication, initiales, initialesDepuisNom, messageErreur, teinteAvatar } from '../../outils/format';
@@ -13,7 +14,7 @@ import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-forum-detail',
-  imports: [ReactiveFormsModule, RouterLink, Avatar, LienProfil],
+  imports: [ReactiveFormsModule, RouterLink, Avatar, LienProfil, LienRetour],
   templateUrl: './forum-detail.html',
   styleUrl: './forum-detail.scss',
 })
@@ -69,6 +70,8 @@ export class ForumDetail implements OnInit, OnDestroy {
     this.erreur.set('');
     this.erreurCommentaire.set('');
     this.envoiEnCours.set(false);
+    this.confirmationSuppression.set(false);
+    this.suppressionEnCours.set(false);
     this.formulaire.reset();
 
     // GET /api/posts/{id}
@@ -152,9 +155,13 @@ export class ForumDetail implements OnInit, OnDestroy {
       return;
     }
     this.suppressionEnCours.set(true);
+    const requetesSujet = this.requetesSujet;
     this.forumService.supprimer(this.sujetId).subscribe({
-      next: () => this.router.navigate(['/forum']),
+      next: () => {
+        if (!requetesSujet.closed) this.router.navigate(['/forum']);
+      },
       error: (erreur) => {
+        if (requetesSujet.closed) return;
         this.erreurCommentaire.set(messageErreur(erreur, 'Le sujet n’a pas pu être supprimé.'));
         this.suppressionEnCours.set(false);
         this.confirmationSuppression.set(false);

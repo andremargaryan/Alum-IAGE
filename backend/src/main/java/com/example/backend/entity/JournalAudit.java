@@ -8,8 +8,8 @@ import lombok.ToString;
 
 import java.time.LocalDateTime;
 
-// Journal d'audit : une ligne par requête sur l'API, et une par compte créé (via JMS).
-// On n'y modifie ni n'y supprime jamais rien : on ne fait qu'ajouter des lignes.
+// Le journal contient les requêtes API et les actions administratives ou de création de compte.
+// Les entrées expirées sont supprimées par la purge planifiée.
 @Entity
 @Table(name = "journal_audit")
 @Getter

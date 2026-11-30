@@ -1,7 +1,7 @@
 <article class="carte carte-sujet">
   <header class="auteur">
-    <app-lien-profil [userId]="sujet.auteurId">
-      <app-avatar [initiales]="initiales(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" taille="petit" />
+    <app-lien-profil [userId]="sujet.auteurId" [libelle]="'Voir le profil de ' + sujet.auteurNom">
+      <app-avatar [initiales]="initiales(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" taille="petit" aria-hidden="true" />
     </app-lien-profil>
     <div>
       <p class="nom"><app-lien-profil [userId]="sujet.auteurId">{{ sujet.auteurNom }}</app-lien-profil>@if (estMonSujet) { <span class="moi">(moi)</span>}</p>
@@ -18,6 +18,7 @@
       <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg>
       {{ sujet.nombreLikes }}
     </button>
-    <a class="bouton bouton-doux" [routerLink]="['/forum', sujet.id]">Voir le post →</a>
+    <a class="bouton bouton-doux lien-sujet" [routerLink]="['/forum', sujet.id]"
+       [attr.aria-label]="'Voir le post : ' + sujet.titre">Voir le post →</a>
   </footer>
 </article>

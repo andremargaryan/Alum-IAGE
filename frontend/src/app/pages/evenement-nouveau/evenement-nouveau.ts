@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { LienRetour } from '../../composants/lien-retour/lien-retour';
 import { CATEGORIES_EVENEMENT } from '../../modeles/categories';
 import { messageErreur } from '../../outils/format';
 import { EvenementService } from '../../services/evenement.service';
@@ -9,7 +10,7 @@ import { SessionService } from '../../services/session.service';
 // Un seul formulaire pour créer (/evenements/nouveau) et modifier (/evenements/:id/modifier) un événement.
 @Component({
   selector: 'app-evenement-nouveau',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LienRetour],
   templateUrl: './evenement-nouveau.html',
   styleUrl: './evenement-nouveau.scss',
 })

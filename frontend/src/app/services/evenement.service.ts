@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, map, merge, Observable, of } from 'rxjs';
 import { Evenement, MonInscription, NouvelEvenement, Participants } from '../modeles/evenement';
 
 @Injectable({ providedIn: 'root' })
@@ -28,6 +28,14 @@ export class EvenementService {
   // GET /api/events/{id}/inscriptions/me
   monInscription(evenementId: number): Observable<MonInscription> {
     return this.http.get<MonInscription>(`/api/events/${evenementId}/inscriptions/me`);
+  }
+
+  statutsInscription(evenements: Evenement[]): Observable<{ id: number; inscription: MonInscription | null }> {
+    const requetes = evenements.map(({ id }) => this.monInscription(id).pipe(
+      map((inscription) => ({ id, inscription })),
+      catchError(() => of({ id, inscription: null })),
+    ));
+    return merge(...requetes);
   }
 
   // POST /api/events/{id}/inscriptions : inscrit, ou place en file d'attente si complet

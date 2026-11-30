@@ -17,7 +17,7 @@
     @if (chargement()) {
       <p class="etat-vide" role="status">Chargement des membres…</p>
     } @else {
-      <app-admin-membres [membres]="membres()" (modifie)="charger()" />
+      <app-admin-membres [membres]="membres()" [membreCible]="membreCible()" (modifie)="charger()" />
     }
   }
   @case ('roles') {

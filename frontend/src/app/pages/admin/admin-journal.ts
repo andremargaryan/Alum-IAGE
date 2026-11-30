@@ -1,18 +1,20 @@
 import { DatePipe } from '@angular/common';
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LigneAudit, MembreAdmin } from '../../modeles/admin';
+import { Subscription } from 'rxjs';
+import { LigneAudit, MembreAdmin, VueJournal } from '../../modeles/admin';
 import { messageErreur } from '../../outils/format';
 import { AdminService } from '../../services/admin.service';
 
-// Onglet "Journal" : les 100 dernières actions tracées par AuditInterceptor et AdminService (GET /api/audit).
 @Component({
   selector: 'app-admin-journal',
   imports: [FormsModule, DatePipe],
   templateUrl: './admin-journal.html',
+  styleUrl: './admin-journal.scss',
 })
-export class AdminJournal implements OnInit {
+export class AdminJournal implements OnInit, OnDestroy {
   private adminService = inject(AdminService);
+  private requete?: Subscription;
 
   // Sert seulement à afficher un nom à la place d'un identifiant
   @Input() set membres(liste: MembreAdmin[]) {
@@ -21,29 +23,43 @@ export class AdminJournal implements OnInit {
 
   noms = signal(new Map<number, string>());
   lignes = signal<LigneAudit[]>([]);
-  filtreAction = signal('');
-  erreursSeulement = signal(false);
+  vue = signal<VueJournal>('ACTIVITE');
+  jours = signal(7);
+  prochainCurseur = signal<number | null>(null);
   chargement = signal(true);
   erreur = signal('');
 
-  actions = computed(() => [...new Set(this.lignes().map((l) => l.action))].sort());
-
-  lignesAffichees = computed(() =>
-    this.lignes().filter((l) =>
-      (!this.filtreAction() || l.action === this.filtreAction())
-      && (!this.erreursSeulement() || (l.statutHttp ?? 0) >= 400)),
-  );
+  libellesActions: Record<string, string> = {
+    REQUETE_API: 'Requête API',
+    USER_CREATED: 'Compte créé',
+    ROLE_MODIFIE: 'Rôle modifié',
+    STATUT_MODIFIE: 'Statut modifié',
+    COMPTE_SUPPRIME: 'Compte supprimé',
+  };
 
   ngOnInit(): void {
     this.charger();
   }
 
-  charger(): void {
+  ngOnDestroy(): void {
+    this.requete?.unsubscribe();
+  }
+
+  charger(suite = false): void {
+    const avantId = suite ? this.prochainCurseur() : null;
+    if (suite && (this.chargement() || avantId === null)) return;
+
+    this.requete?.unsubscribe();
+    if (!suite) {
+      this.lignes.set([]);
+      this.prochainCurseur.set(null);
+    }
     this.chargement.set(true);
     this.erreur.set('');
-    this.adminService.journal().subscribe({
-      next: (lignes) => {
-        this.lignes.set(lignes);
+    this.requete = this.adminService.journal(this.vue(), this.jours(), avantId).subscribe({
+      next: (page) => {
+        this.lignes.update((lignes) => [...lignes, ...page.lignes]);
+        this.prochainCurseur.set(page.prochainCurseur);
         this.chargement.set(false);
       },
       error: (erreur) => {

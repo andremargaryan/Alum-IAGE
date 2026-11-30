@@ -1,13 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { LienRetour } from '../../composants/lien-retour/lien-retour';
 import { CATEGORIES_FORUM } from '../../modeles/categories';
 import { messageErreur } from '../../outils/format';
 import { ForumService } from '../../services/forum.service';
 
 @Component({
   selector: 'app-forum-nouveau',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LienRetour],
   templateUrl: './forum-nouveau.html',
   styleUrl: './forum-nouveau.scss',
 })

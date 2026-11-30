@@ -52,7 +52,14 @@ export interface Statistiques {
   };
 }
 
-// GET /api/audit (AuditResponseDto) : les 100 dernières lignes du journal
+export type VueJournal = 'ACTIVITE' | 'ACTIONS' | 'REQUETES' | 'ERREURS';
+
+export interface PageJournal {
+  lignes: LigneAudit[];
+  prochainCurseur: number | null;
+}
+
+// GET /api/audit (AuditResponseDto)
 export interface LigneAudit {
   id: number;
   dateAction: string;

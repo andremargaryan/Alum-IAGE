@@ -1,0 +1,14 @@
+.ligne-cible {
+  outline: 2px solid var(--encre);
+  outline-offset: -2px;
+  animation: surlignage 3s ease-out forwards;
+}
+
+@keyframes surlignage {
+  70% { outline-color: var(--encre); }
+  to { outline-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ligne-cible { animation: none; }
+}

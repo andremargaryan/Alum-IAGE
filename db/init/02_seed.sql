@@ -82,7 +82,7 @@ INSERT INTO categorie (categorie_id, libelle, type_post) VALUES
 INSERT INTO post (post_id, user_id, type_post, categorie_id, titre, description, statut) VALUES
  (1, 2, 'EVENEMENT', 1, 'Afterwork alumni de rentrée',               'On se retrouve pour fêter la rentrée !', 'PUBLIE'),
  (2, 2, 'EVENEMENT', 2, 'Conférence : l''IA agentique en entreprise', 'Retours d''expérience de 3 alumnis.',    'PUBLIE'),
- (3, 5, 'FORUM',     5, 'Sopra recrute 2 alternants Java',           'Envoyez-moi vos CV en MP.',              'PUBLIE'),
+ (3, 5, 'FORUM',     5, 'Sopra recrute 2 alternants Java',           'Envoyez-moi votre CV par e-mail via mon profil.', 'PUBLIE'),
  (4, 3, 'FORUM',     6, 'Quelqu''un a des ressources sur JMS ?',     'Je galère sur ActiveMQ Artemis…',        'PUBLIE');
 
 -- Événement 1 : capacité 3, complet, 1 personne en attente -> teste la liste d'attente
