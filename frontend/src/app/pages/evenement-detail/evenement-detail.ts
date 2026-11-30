@@ -126,6 +126,7 @@ export class EvenementDetail implements OnInit, OnDestroy {
     this.inscription.set(null);
     this.participants.set(null);
     this.confirmationAnnulation.set(false);
+    this.annulationEnCours.set(false);
     this.erreur.set('');
     this.introuvable.set(false);
     this.erreurInscription.set('');

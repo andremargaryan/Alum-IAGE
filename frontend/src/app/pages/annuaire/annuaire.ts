@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { forkJoin, skip, Subscription } from 'rxjs';
+import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
+import { forkJoin, Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
 import { Experience, Formation, Utilisateur } from '../../modeles/utilisateur';
 import { initiales, messageErreur, normaliserVille, teinteAvatar } from '../../outils/format';
@@ -30,7 +30,7 @@ export class Annuaire implements OnInit, OnDestroy {
   erreur = signal('');
 
   selection = signal<Utilisateur | null>(null);
-  membreDemande = Number(this.route.snapshot.queryParamMap.get('membre'));
+  membreDemande = signal<number | null>(null);
   experiences = signal<Experience[]>([]);
   formations = signal<Formation[]>([]);
   chargementProfil = signal(false);
@@ -71,26 +71,8 @@ export class Annuaire implements OnInit, OnDestroy {
       next: (liste) => {
         this.membres.set(liste);
         this.chargement.set(false);
-        const villeDemandee = normaliserVille(this.route.snapshot.queryParamMap.get('ville') ?? '');
-        const ville = this.villes().find((ville) => normaliserVille(ville) === villeDemandee);
-        this.villeChoisie.set(ville ?? '');
-
-        const profils = this.membresAffiches();
-        const premierProfil = profils.find((membre) => membre.id === this.membreDemande) ?? profils[0];
-        if (premierProfil) {
-          this.choisir(premierProfil);
-          this.faireDefilerVers(premierProfil.id);
-        }
-
-        // Clic sur un autre profil alors qu'on est déjà dans l'annuaire : seule l'adresse change
-        this.suiviAdresse = this.route.queryParamMap.pipe(skip(1)).subscribe((parametres) => {
-          const membre = this.membres().find((m) => m.id === Number(parametres.get('membre')));
-          if (membre) {
-            this.recherche.set('');
-            this.villeChoisie.set('');
-            this.choisir(membre);
-            this.faireDefilerVers(membre.id);
-          }
+        this.suiviAdresse = this.route.queryParamMap.subscribe((parametres) => {
+          this.appliquerAdresse(parametres);
         });
       },
       error: (erreur) => {
@@ -104,6 +86,20 @@ export class Annuaire implements OnInit, OnDestroy {
     this.requeteMembres?.unsubscribe();
     this.suiviAdresse?.unsubscribe();
     this.requeteProfil?.unsubscribe();
+  }
+
+  private appliquerAdresse(parametres: ParamMap): void {
+    const id = Number(parametres.get('membre'));
+    const membre = this.membres().find((profil) => profil.id === id);
+    const villeDemandee = normaliserVille(parametres.get('ville') ?? '');
+    const ville = this.villes().find((nom) => normaliserVille(nom) === villeDemandee);
+
+    this.membreDemande.set(membre?.id ?? null);
+    this.recherche.set('');
+    this.villeChoisie.set(membre ? '' : ville ?? '');
+    const profil = membre ?? this.membresAffiches()[0] ?? null;
+    this.choisir(profil);
+    if (profil) this.faireDefilerVers(profil.id);
   }
 
   changerVille(ville: string): void {

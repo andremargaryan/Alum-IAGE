@@ -57,7 +57,9 @@ export class Evenements implements OnInit, OnDestroy {
         this.inscriptions.set({});
         this.evenements.set(liste);
         this.chargement.set(false);
-        this.chargerInscriptions(liste);
+        this.requetesEvenements.add(this.evenementService.statutsInscription(liste).subscribe(({ id, inscription }) => {
+          this.inscriptions.update((statuts) => ({ ...statuts, [id]: inscription }));
+        }));
       },
       error: (erreur) => {
         this.erreur.set(messageErreur(erreur, 'Impossible de charger les événements.'));
@@ -80,16 +82,6 @@ export class Evenements implements OnInit, OnDestroy {
       next: () => this.apresChangement(),
       error: (erreur) => this.echec(erreur),
     });
-  }
-
-  // GET /api/events/{id}/inscriptions/me pour chaque événement affiché
-  private chargerInscriptions(liste: Evenement[]): void {
-    for (const evenement of liste) {
-      this.requetesEvenements.add(this.evenementService.monInscription(evenement.id).subscribe({
-        next: (inscription) => this.inscriptions.update((statuts) => ({ ...statuts, [evenement.id]: inscription })),
-        error: () => this.inscriptions.update((statuts) => ({ ...statuts, [evenement.id]: null })),
-      }));
-    }
   }
 
   // On recharge la liste pour mettre à jour les jauges et les statuts.

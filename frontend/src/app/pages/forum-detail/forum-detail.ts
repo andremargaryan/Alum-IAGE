@@ -70,6 +70,8 @@ export class ForumDetail implements OnInit, OnDestroy {
     this.erreur.set('');
     this.erreurCommentaire.set('');
     this.envoiEnCours.set(false);
+    this.confirmationSuppression.set(false);
+    this.suppressionEnCours.set(false);
     this.formulaire.reset();
 
     // GET /api/posts/{id}
@@ -153,9 +155,13 @@ export class ForumDetail implements OnInit, OnDestroy {
       return;
     }
     this.suppressionEnCours.set(true);
+    const requetesSujet = this.requetesSujet;
     this.forumService.supprimer(this.sujetId).subscribe({
-      next: () => this.router.navigate(['/forum']),
+      next: () => {
+        if (!requetesSujet.closed) this.router.navigate(['/forum']);
+      },
       error: (erreur) => {
+        if (requetesSujet.closed) return;
         this.erreurCommentaire.set(messageErreur(erreur, 'Le sujet n’a pas pu être supprimé.'));
         this.suppressionEnCours.set(false);
         this.confirmationSuppression.set(false);
