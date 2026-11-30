@@ -1,7 +1,31 @@
 .carte-sujet {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+// Étend la zone du lien à la carte. Les autres actions restent au-dessus.
+.lien-sujet::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  content: '';
+}
+
+.carte-sujet .lien-sujet:hover {
+  transform: none;
+}
+
+app-lien-profil,
+.bouton-like {
+  position: relative;
+  z-index: 1;
+}
+
+.carte-sujet:has(.lien-sujet:hover) .titre {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .auteur {
