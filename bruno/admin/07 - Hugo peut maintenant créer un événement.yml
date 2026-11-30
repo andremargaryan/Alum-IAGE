@@ -1,0 +1,46 @@
+info:
+  name: 07 - Hugo peut maintenant créer un événement
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/events"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{jetonHugo}}"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "titre": "Atelier Bruno créé par Hugo",
+        "description": "Créé juste après sa promotion.",
+        "categorieId": 4,
+        "dateEvenement": "2030-05-20T18:00:00",
+        "lieu": "Salle de test",
+        "adresse": "1 place de l'admin, 75013 Paris",
+        "capaciteMax": 2
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statut HTTP 201", function () {
+            expect(res.getStatus()).to.equal(201);
+            bru.setVar("evenementHugo", res.getBody().id);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Le jeton de Hugo dit encore ETUDIANT, mais le backend relit le rôle en base."

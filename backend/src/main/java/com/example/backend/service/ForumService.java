@@ -7,6 +7,7 @@ import com.example.backend.entity.Categorie;
 import com.example.backend.entity.PostForum;
 import com.example.backend.entity.PostLike;
 import com.example.backend.entity.PostLikeId;
+import com.example.backend.entity.Role;
 import com.example.backend.entity.StatutPost;
 import com.example.backend.entity.StatutUser;
 import com.example.backend.entity.TypePost;
@@ -15,6 +16,7 @@ import com.example.backend.repository.CategorieRepository;
 import com.example.backend.repository.PostForumRepository;
 import com.example.backend.repository.PostLikeRepository;
 import com.example.backend.repository.UserRepository;
+import com.example.backend.security.AutorisationProfil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ public class ForumService {
     private final PostLikeRepository postLikeRepository;
     private final CategorieRepository categorieRepository;
     private final UserRepository userRepository;
+    private final AutorisationProfil autorisationProfil;
 
     // ------------------------------------------------------------ Publication
 
@@ -98,6 +101,21 @@ public class ForumService {
         // flush : on écrit tout de suite en base pour que le comptage tienne compte du clic
         postLikeRepository.flush();
         return new LikeResponseDto(post.getId(), aime, postLikeRepository.countByPostId(post.getId()));
+    }
+
+    // ------------------------------------------------------------ Suppression (auteur ou admin)
+    // Suppression logique : le sujet passe en ARCHIVE et disparaît du forum,
+    // mais ses likes et ses commentaires restent en base pour l'historique.
+    @Transactional
+    public void supprimerSujet(Integer acteurId, Integer postId) {
+        User acteur = autorisationProfil.compteActif(acteurId);
+        PostForum post = trouverSujetPublie(postId);
+        boolean estAuteur = post.getUser().getId().equals(acteurId);
+        if (!estAuteur && acteur.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Seuls l'auteur du sujet et les administrateurs peuvent le supprimer");
+        }
+        post.setStatut(StatutPost.ARCHIVE);
     }
 
     // ------------------------------------------------------------ Outils

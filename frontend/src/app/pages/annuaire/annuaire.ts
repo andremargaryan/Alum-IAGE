@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, Subscription } from 'rxjs';
+import { forkJoin, skip, Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
 import { Experience, Formation, Utilisateur } from '../../modeles/utilisateur';
 import { initiales, messageErreur, normaliserVille, teinteAvatar } from '../../outils/format';
@@ -20,6 +20,7 @@ export class Annuaire implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private requeteProfil?: Subscription;
   private requeteMembres?: Subscription;
+  private suiviAdresse?: Subscription;
 
   membres = signal<Utilisateur[]>([]);
   recherche = signal('');
@@ -77,7 +78,19 @@ export class Annuaire implements OnInit, OnDestroy {
         const premierProfil = profils.find((membre) => membre.id === this.membreDemande) ?? profils[0];
         if (premierProfil) {
           this.choisir(premierProfil);
+          this.faireDefilerVers(premierProfil.id);
         }
+
+        // Clic sur un autre profil alors qu'on est déjà dans l'annuaire : seule l'adresse change
+        this.suiviAdresse = this.route.queryParamMap.pipe(skip(1)).subscribe((parametres) => {
+          const membre = this.membres().find((m) => m.id === Number(parametres.get('membre')));
+          if (membre) {
+            this.recherche.set('');
+            this.villeChoisie.set('');
+            this.choisir(membre);
+            this.faireDefilerVers(membre.id);
+          }
+        });
       },
       error: (erreur) => {
         this.erreur.set(messageErreur(erreur, "Impossible de charger l'annuaire."));
@@ -88,6 +101,7 @@ export class Annuaire implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.requeteMembres?.unsubscribe();
+    this.suiviAdresse?.unsubscribe();
     this.requeteProfil?.unsubscribe();
   }
 
@@ -122,6 +136,11 @@ export class Annuaire implements OnInit, OnDestroy {
         this.chargementProfil.set(false);
       },
     });
+  }
+
+  // La liste peut être longue : on amène le membre demandé à l'écran
+  private faireDefilerVers(membreId: number): void {
+    setTimeout(() => document.getElementById('membre-' + membreId)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   }
 
   estMoi(membre: Utilisateur): boolean {

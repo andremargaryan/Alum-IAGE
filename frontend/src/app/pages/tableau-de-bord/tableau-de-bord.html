@@ -96,9 +96,9 @@
       } @else {
         <div class="liste">
           @for (sujet of sujets(); track sujet.id) {
-            <a class="sujet" [routerLink]="['/forum', sujet.id]">
+            <div class="sujet" [routerLink]="['/forum', sujet.id]" role="link" tabindex="0">
               <strong>{{ sujet.titre }}</strong>
-              <span class="meta">Par {{ sujet.auteurNom }} · {{ datePublication(sujet.createdAt) }}</span>
+              <span class="meta">Par <app-lien-profil [userId]="sujet.auteurId">{{ sujet.auteurNom }}</app-lien-profil> · {{ datePublication(sujet.createdAt) }}</span>
               <span class="extrait">« {{ sujet.description }} »</span>
               <span class="meta">
                 ♥ {{ sujet.nombreLikes }}
@@ -106,7 +106,7 @@
                   · {{ nombreCommentaires()[sujet.id] }} commentaire(s)
                 }
               </span>
-            </a>
+            </div>
           }
         </div>
       }

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { EspaceMembre } from './composants/espace-membre/espace-membre';
-import { connecteGuard, inviteGuard } from './gardes/connecte.guard';
+import { adminGuard, connecteGuard, inviteGuard } from './gardes/connecte.guard';
 import { Accueil } from './pages/accueil/accueil';
 import { Annuaire } from './pages/annuaire/annuaire';
 import { Connexion } from './pages/connexion/connexion';
@@ -30,11 +30,19 @@ export const routes: Routes = [
       { path: 'evenements', component: Evenements, data: { titre: 'Espace événements' } },
       { path: 'evenements/nouveau', component: EvenementNouveau, data: { titre: 'Créer un événement' } },
       { path: 'evenements/:id', component: EvenementDetail, data: { titre: 'Événement' } },
+      { path: 'evenements/:id/modifier', component: EvenementNouveau, data: { titre: 'Modifier un événement' } },
       { path: 'annuaire', component: Annuaire, data: { titre: 'Annuaire des alumni' } },
       { path: 'profil', component: Profil, data: { titre: 'Mon profil' } },
       { path: 'forum', component: Forum, data: { titre: 'Forum & discussions' } },
       { path: 'forum/nouveau', component: ForumNouveau, data: { titre: 'Nouveau post' } },
       { path: 'forum/:id', component: ForumDetail, data: { titre: 'Discussion' } },
+      // Chargée à la demande : seuls les administrateurs téléchargent le code de l'espace admin
+      {
+        path: 'admin',
+        loadComponent: () => import('./pages/admin/admin').then((m) => m.Admin),
+        canActivate: [adminGuard],
+        data: { titre: 'Administration' },
+      },
     ],
   },
 

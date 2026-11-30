@@ -174,6 +174,19 @@ public class NotificationService {
         );
     }
 
+    /**
+     * À appeler lorsqu'un événement est annulé : prévient les inscrits et la liste d'attente.
+     */
+    @Transactional
+    public void notifierAnnulationEvenement(PostEvenement evenement, Collection<User> destinataires) {
+        creerNotification(
+                "Événement annulé",
+                "L'événement \"" + evenement.getTitre() + "\" auquel vous étiez inscrit(e) a été annulé.",
+                evenement,
+                destinataires
+        );
+    }
+
     // ------------------------------------------------------------ Outils
 
     private void creerNotification(String titre, String message, Post post, Collection<User> destinataires) {

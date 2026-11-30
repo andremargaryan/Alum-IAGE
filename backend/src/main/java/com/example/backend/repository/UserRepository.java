@@ -1,5 +1,6 @@
 package com.example.backend.repository;
 
+import com.example.backend.entity.Role;
 import com.example.backend.entity.StatutUser;
 import com.example.backend.entity.User;
 import jakarta.persistence.LockModeType;
@@ -17,6 +18,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByEmail(String email);
 
     List<User> findByStatut(StatutUser statut);
+
+    // Nombre de comptes d'un rôle et d'un statut : sert à protéger le dernier administrateur actif
+    long countByRoleAndStatut(Role role, StatutUser statut);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findByIdAndStatutNot(Integer id, StatutUser statut);

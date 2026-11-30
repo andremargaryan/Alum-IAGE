@@ -1,0 +1,32 @@
+<div class="carte barre-outils onglets-admin" role="tablist">
+  <div class="puces">
+    @for (o of onglets; track o.id) {
+      <button class="puce" type="button" role="tab" [class.active]="onglet() === o.id" [attr.aria-selected]="onglet() === o.id" (click)="onglet.set(o.id)">
+        {{ o.libelle }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (erreur()) {
+  <p class="message-erreur" role="alert">{{ erreur() }}</p>
+}
+
+@switch (onglet()) {
+  @case ('membres') {
+    @if (chargement()) {
+      <p class="etat-vide" role="status">Chargement des membres…</p>
+    } @else {
+      <app-admin-membres [membres]="membres()" (modifie)="charger()" />
+    }
+  }
+  @case ('roles') {
+    <app-admin-roles [membres]="membres()" (modifie)="charger()" />
+  }
+  @case ('statistiques') {
+    <app-admin-statistiques />
+  }
+  @case ('journal') {
+    <app-admin-journal [membres]="membres()" />
+  }
+}

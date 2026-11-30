@@ -1,0 +1,39 @@
+info:
+  name: 09 - Refuser de retirer son propre rôle admin
+  type: http
+  seq: 9
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/admin/membres/1/role"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{jetonAdmin}}"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "role": "ETUDIANT"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statut HTTP 409", function () {
+            expect(res.getStatus()).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Un admin ne peut pas se rétrograder (et le site garde toujours au moins un admin actif)."

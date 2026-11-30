@@ -23,7 +23,7 @@ runtime:
 
         test("La liste nomme Hugo et compte Léa sans la nommer", function () {
             expect(res.getBody()).to.deep.equal({
-                participants: [{ nom: "Dubois", prenom: "Hugo" }],
+                participants: [{ userId: 3, nom: "Dubois", prenom: "Hugo" }],
                 nombreEnAttente: 1
             });
         });

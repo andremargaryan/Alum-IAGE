@@ -52,4 +52,12 @@ public class ForumController {
                                         @PathVariable("id") Integer id) {
         return forumService.basculerLike(moi.userId(), id);
     }
+
+    // Suppression (archivage) d'un sujet : réservée à son auteur et aux admins.
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)                                // 204, ou 403 / 404
+    public void supprimer(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+                          @PathVariable("id") Integer id) {
+        forumService.supprimerSujet(moi.userId(), id);
+    }
 }

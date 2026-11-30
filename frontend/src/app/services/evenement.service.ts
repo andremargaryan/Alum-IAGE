@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Evenement, MonInscription, NouvelEvenement } from '../modeles/evenement';
+import { Evenement, MonInscription, NouvelEvenement, Participants } from '../modeles/evenement';
 
 @Injectable({ providedIn: 'root' })
 export class EvenementService {
@@ -38,5 +38,20 @@ export class EvenementService {
   // DELETE /api/events/{id}/inscriptions
   desinscrire(evenementId: number): Observable<void> {
     return this.http.delete<void>(`/api/events/${evenementId}/inscriptions`);
+  }
+
+  // PUT /api/events/{id} : réservé à l'organisateur de l'événement et aux admins
+  modifier(id: number, evenement: NouvelEvenement): Observable<Evenement> {
+    return this.http.put<Evenement>(`/api/events/${id}`, evenement);
+  }
+
+  // DELETE /api/events/{id} : annulation (l'événement passe en ANNULE), organisateur ou admin
+  annuler(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/events/${id}`);
+  }
+
+  // GET /api/events/{id}/inscriptions : qui vient, et combien attendent
+  participants(id: number): Observable<Participants> {
+    return this.http.get<Participants>(`/api/events/${id}/inscriptions`);
   }
 }

@@ -1,8 +1,10 @@
 <article class="carte carte-sujet">
   <header class="auteur">
-    <app-avatar [initiales]="initiales(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" taille="petit" />
+    <app-lien-profil [userId]="sujet.auteurId">
+      <app-avatar [initiales]="initiales(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" taille="petit" />
+    </app-lien-profil>
     <div>
-      <p class="nom">{{ sujet.auteurNom }}@if (estMonSujet) { <span class="moi">(moi)</span>}</p>
+      <p class="nom"><app-lien-profil [userId]="sujet.auteurId">{{ sujet.auteurNom }}</app-lien-profil>@if (estMonSujet) { <span class="moi">(moi)</span>}</p>
       <p class="quand">{{ datePublication(sujet.createdAt) }}</p>
     </div>
     <span class="badge teinte-{{ teinte }}">{{ sujet.categorieLibelle }}</span>

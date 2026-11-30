@@ -1,7 +1,21 @@
-<a class="bouton bouton-discret retour" routerLink="/evenements">← Retour aux événements</a>
+<a class="bouton bouton-discret retour" [routerLink]="idModifie() ? ['/evenements', idModifie()] : ['/evenements']">
+  ← {{ modeModification() ? "Retour à l'événement" : 'Retour aux événements' }}
+</a>
 
-<form class="carte formulaire-page" [formGroup]="formulaire" (ngSubmit)="creer()">
-  <h2>Nouvel événement</h2>
+@if (chargement()) {
+  <p class="carte etat-vide" role="status">Chargement de l'événement…</p>
+} @else if (nonAutorise()) {
+  <div class="carte etat-vide-carte">
+    <p>Seuls l'organisateur de cet événement et les administrateurs peuvent le modifier.</p>
+  </div>
+} @else {
+<form class="carte formulaire-page" [formGroup]="formulaire" (ngSubmit)="enregistrer()">
+  <h2>{{ modeModification() ? "Modifier l'événement" : 'Nouvel événement' }}</h2>
+  @if (modeModification()) {
+    <p class="aide-formulaire">
+      Si tu ajoutes des places, la liste d'attente est servie automatiquement. Tu ne peux pas descendre sous le nombre d'inscrits.
+    </p>
+  }
 
   <label class="champ">
     <span>Titre</span>
@@ -67,9 +81,14 @@
   }
 
   <div class="actions-formulaire">
-    <a class="bouton bouton-discret" routerLink="/evenements">Annuler</a>
+    <a class="bouton bouton-discret" [routerLink]="idModifie() ? ['/evenements', idModifie()] : ['/evenements']">Annuler</a>
     <button class="bouton bouton-plein" type="submit" [disabled]="envoiEnCours()">
-      {{ envoiEnCours() ? 'Création…' : "Créer l'événement" }}
+      @if (modeModification()) {
+        {{ envoiEnCours() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+      } @else {
+        {{ envoiEnCours() ? 'Création…' : "Créer l'événement" }}
+      }
     </button>
   </div>
 </form>
+}

@@ -22,6 +22,10 @@ public interface EvenementInscriptionRepository extends JpaRepository<EvenementI
     List<EvenementInscription> findByEvenementIdAndStatutAndUserStatutOrderByIdUserIdAsc(
             Integer evenementId, StatutInscription statut, StatutUser statutUser);
 
+    // Toutes les lignes d'un événement (inscrits, attente, désinscrits), avec l'utilisateur chargé
+    @EntityGraph(attributePaths = "user")
+    List<EvenementInscription> findByEvenementId(Integer evenementId);
+
     // Inscriptions d'un utilisateur (historique)
     List<EvenementInscription> findByUserId(Integer userId);
 }

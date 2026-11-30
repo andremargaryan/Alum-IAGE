@@ -3,7 +3,27 @@
 
   @if (evenement(); as fiche) {
     <header class="carte entete-evenement accent-{{ teinteCategorie(fiche.categorieId) }}">
-      <span class="badge teinte-{{ teinteCategorie(fiche.categorieId) }}">{{ fiche.categorieLibelle }}</span>
+      <div class="entete-ligne">
+        <span class="badge teinte-{{ teinteCategorie(fiche.categorieId) }}">{{ fiche.categorieLibelle }}</span>
+        @if (peutGerer()) {
+          <div class="actions-gestion">
+            <a class="bouton bouton-doux" [routerLink]="['/evenements', fiche.id, 'modifier']">Modifier</a>
+            @if (confirmationAnnulation()) {
+              <button class="bouton bouton-danger" type="button" [disabled]="annulationEnCours()" (click)="annuler()">
+                {{ annulationEnCours() ? 'Annulation…' : "Confirmer l'annulation" }}
+              </button>
+              <button class="bouton bouton-discret" type="button" (click)="confirmationAnnulation.set(false)">Garder</button>
+            } @else {
+              <button class="bouton bouton-discret lien-danger" type="button" (click)="annuler()">Annuler l'événement</button>
+            }
+          </div>
+        }
+      </div>
+      @if (confirmationAnnulation()) {
+        <p class="avertissement" role="alert">
+          L'événement disparaîtra du site et les {{ fiche.nombreInscrits }} inscrit(s) seront prévenus par notification.
+        </p>
+      }
       <h2>{{ fiche.titre }}</h2>
       <dl class="infos-pratiques">
         <div>
@@ -74,9 +94,38 @@
 
       <section class="carte description">
         <h3>À propos de l’événement</h3>
-        <p class="organisateur">Organisé par {{ fiche.auteurNom }}</p>
+        <p class="organisateur">Organisé par <app-lien-profil [userId]="fiche.auteurId">{{ fiche.auteurNom }}</app-lien-profil></p>
         <p class="contenu-description">{{ fiche.description }}</p>
       </section>
+
+      @if (peutGerer() && participants(); as liste) {
+        <section class="carte liste-participants" aria-labelledby="titre-participants">
+          <h3 id="titre-participants">
+            Participants ({{ liste.participants.length }})
+            @if (liste.nombreEnAttente > 0) {
+              <span class="badge teinte-ambre">{{ liste.nombreEnAttente }} en attente</span>
+            }
+          </h3>
+          @if (liste.participants.length === 0) {
+            <p class="etat-vide">Personne n'est encore inscrit.</p>
+          } @else {
+            <ul>
+              @for (participant of liste.participants; track participant.userId) {
+                <li>
+                  <app-lien-profil [userId]="participant.userId">
+                    <app-avatar
+                      [initiales]="initiales(participant.prenom, participant.nom)"
+                      [teinte]="teinteAvatar(participant.userId)"
+                      taille="petit"
+                    />
+                    {{ participant.prenom }} {{ participant.nom }}
+                  </app-lien-profil>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
     </div>
   } @else if (chargement()) {
     <p class="carte etat-vide" role="status">Chargement de l’événement…</p>
