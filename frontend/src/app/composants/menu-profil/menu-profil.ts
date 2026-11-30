@@ -18,6 +18,8 @@ export class MenuProfil {
 
   utilisateur = this.session.utilisateur;
   ouvert = signal(false);
+  deconnexionEnCours = signal(false);
+  erreurDeconnexion = signal('');
 
   mesInitiales = computed(() => {
     const moi = this.utilisateur();
@@ -42,7 +44,14 @@ export class MenuProfil {
   }
 
   deconnecter(): void {
-    this.auth.deconnecter();
-    this.router.navigate(['/']);
+    this.deconnexionEnCours.set(true);
+    this.erreurDeconnexion.set('');
+    this.auth.deconnecter().subscribe({
+      next: () => this.router.navigate(['/']),
+      error: () => {
+        this.erreurDeconnexion.set('La déconnexion a échoué. Réessaie dans un instant.');
+        this.deconnexionEnCours.set(false);
+      },
+    });
   }
 }

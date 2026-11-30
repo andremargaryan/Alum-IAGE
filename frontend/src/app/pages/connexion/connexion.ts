@@ -19,6 +19,7 @@ export class Connexion {
   formulaire = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     motDePasse: ['', Validators.required],
+    resterConnecte: false,
   });
 
   envoiEnCours = signal(false);
@@ -33,8 +34,8 @@ export class Connexion {
     this.envoiEnCours.set(true);
     this.erreur.set('');
 
-    const { email, motDePasse } = this.formulaire.getRawValue();
-    this.auth.connecter(email, motDePasse).subscribe({
+    const { email, motDePasse, resterConnecte } = this.formulaire.getRawValue();
+    this.auth.connecter(email, motDePasse, resterConnecte).subscribe({
       next: () => this.router.navigate(['/tableau-de-bord']),
       error: (erreur) => {
         this.erreur.set(messageErreur(erreur, 'Email ou mot de passe incorrect.'));

@@ -26,6 +26,11 @@
       }
     </label>
 
+    <label class="rester-connecte">
+      <input type="checkbox" formControlName="resterConnecte" />
+      <span>Rester connecté sur cet appareil</span>
+    </label>
+
     @if (erreur()) {
       <p class="message-erreur">{{ erreur() }}</p>
     }

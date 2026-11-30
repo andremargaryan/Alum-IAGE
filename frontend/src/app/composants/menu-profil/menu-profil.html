@@ -9,6 +9,9 @@
     <p class="detail">{{ utilisateur()?.email }}</p>
     <span class="badge teinte-gris">{{ libelleRole() }}</span>
     <a class="bouton bouton-doux lien-profil" routerLink="/profil" (click)="basculer()">Mon profil</a>
-    <button class="bouton bouton-discret deconnexion" type="button" (click)="deconnecter()">Se déconnecter</button>
+    <button class="bouton bouton-discret deconnexion" type="button" [disabled]="deconnexionEnCours()" (click)="deconnecter()">Se déconnecter</button>
+    @if (erreurDeconnexion()) {
+      <p class="erreur-champ" role="alert">{{ erreurDeconnexion() }}</p>
+    }
   </div>
 }

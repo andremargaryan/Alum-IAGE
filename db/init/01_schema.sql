@@ -46,6 +46,14 @@ CREATE TABLE favorite_user (
     CONSTRAINT fk_fav_user_dst FOREIGN KEY (favorite_user_id) REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE sessions_renouvelables (
+    empreinte VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    user_id   INT UNSIGNED NOT NULL,
+    expire_le DATETIME NOT NULL,
+    PRIMARY KEY (empreinte),
+    CONSTRAINT fk_session_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ---------------------------------------------------------------------
 -- PARCOURS
 -- ---------------------------------------------------------------------

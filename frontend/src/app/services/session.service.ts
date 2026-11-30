@@ -8,6 +8,12 @@ const CLE = 'sillage.session';
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   readonly utilisateur = signal<Session | null>(this.lireSessionEnregistree());
+  // Change à chaque connexion ou déconnexion, même si on reconnecte le même compte.
+  private version = 0;
+
+  get versionConnexion(): number {
+    return this.version;
+  }
 
   readonly estConnecte = computed(() => this.utilisateur() !== null);
 
@@ -18,11 +24,17 @@ export class SessionService {
   });
 
   ouvrir(session: Session): void {
+    this.version++;
+    this.actualiser(session);
+  }
+
+  actualiser(session: Session): void {
     localStorage.setItem(CLE, JSON.stringify(session));
     this.utilisateur.set(session);
   }
 
   fermer(): void {
+    this.version++;
     localStorage.removeItem(CLE);
     this.utilisateur.set(null);
   }
