@@ -2,11 +2,14 @@ package com.example.backend.service;
 
 import com.example.backend.dto.response.AuditResponseDto;
 import com.example.backend.entity.JournalAudit;
+import com.example.backend.entity.Role;
 import com.example.backend.repository.JournalAuditRepository;
+import com.example.backend.security.AutorisationProfil;
 import com.example.backend.security.UtilisateurConnecte;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -27,6 +30,12 @@ public class AuditService {
     private static final Logger log = LoggerFactory.getLogger(AuditService.class);
 
     private final JournalAuditRepository journalAuditRepository;
+    private final AutorisationProfil autorisationProfil;
+
+    public enum VueJournal { TOUT, ACTIVITE, ACTIONS, REQUETES, ERREURS }
+
+    public record PageJournal(List<AuditResponseDto> lignes, Integer prochainCurseur) {
+    }
 
     // Ajoute une ligne au journal.
     // REQUIRES_NEW : l'audit a sa propre transaction, il ne peut pas annuler l'action qu'il trace.
@@ -49,13 +58,17 @@ public class AuditService {
 
     // Lecture réservée aux administrateurs
     @Transactional(readOnly = true)
-    public List<AuditResponseDto> dernieresLignes(UtilisateurConnecte moi) {
-        if (!moi.estAdmin()) {
+    public PageJournal lire(UtilisateurConnecte moi, VueJournal vue, int jours, int avantId, int taille) {
+        if (autorisationProfil.compteActif(moi.userId()).getRole() != Role.ADMIN) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Le journal d'audit est réservé aux administrateurs");
         }
-        return journalAuditRepository.findTop100ByOrderByIdDesc().stream()
+        List<JournalAudit> resultat = journalAuditRepository.lirePage(vue.name(), jours, avantId,
+                PageRequest.of(0, taille + 1));
+        List<AuditResponseDto> lignes = resultat.stream().limit(taille)
                 .map(AuditResponseDto::from)
                 .toList();
+        Integer prochainCurseur = resultat.size() > taille ? lignes.get(taille - 1).id() : null;
+        return new PageJournal(lignes, prochainCurseur);
     }
 
     // Les colonnes route et details font 255 caractères au maximum
