@@ -5,11 +5,13 @@ import { Formation } from '../../modeles/utilisateur';
 import { messageErreur } from '../../outils/format';
 import { UtilisateurService } from '../../services/utilisateur.service';
 
+type TypeFormation = 'MIAGE' | 'AUTRE';
+
 @Component({
   selector: 'app-formations-profil',
   imports: [ReactiveFormsModule],
   templateUrl: './formations-profil.html',
-  styleUrl: './parcours-profil.scss',
+  styleUrls: ['./parcours-profil.scss', './formations-profil.scss'],
 })
 export class FormationsProfil implements OnInit {
   @Input({ required: true }) userId!: number;
@@ -31,8 +33,11 @@ export class FormationsProfil implements OnInit {
   );
 
   formulaire = this.fb.nonNullable.group({
+    type: this.fb.nonNullable.control<TypeFormation>('MIAGE'),
     etablissementId: this.fb.control<number | null>(null, Validators.required),
     parcoursId: this.fb.control<number | null>(null),
+    intituleDiplome: [{ value: '', disabled: true }, [Validators.required, Validators.pattern(/\S/), Validators.maxLength(150)]],
+    etablissementLibre: [{ value: '', disabled: true }, [Validators.required, Validators.pattern(/\S/), Validators.maxLength(150)]],
     anneeDebut: this.fb.control<number | null>(null, [
       Validators.required,
       Validators.pattern(/^[1-9]\d{3}$/),
@@ -65,6 +70,22 @@ export class FormationsProfil implements OnInit {
     return PARCOURS_MIAGE.filter((parcours) => parcours.etablissementId === universite);
   }
 
+  changerType(type: TypeFormation): void {
+    const { etablissementId, parcoursId, intituleDiplome, etablissementLibre } = this.formulaire.controls;
+    this.erreurAjout.set('');
+    if (type === 'MIAGE') {
+      etablissementId.enable();
+      parcoursId.enable();
+      intituleDiplome.disable();
+      etablissementLibre.disable();
+    } else {
+      etablissementId.disable();
+      parcoursId.disable();
+      intituleDiplome.enable();
+      etablissementLibre.enable();
+    }
+  }
+
   ouvrirFormulaire(): void {
     this.formationAjoutee.set(false);
     this.formulaireOuvert.set(true);
@@ -72,7 +93,7 @@ export class FormationsProfil implements OnInit {
 
   fermerFormulaire(): void {
     this.formulaire.reset();
-    this.erreurAjout.set('');
+    this.changerType('MIAGE');
     this.formulaireOuvert.set(false);
   }
 
@@ -80,8 +101,10 @@ export class FormationsProfil implements OnInit {
     if (this.envoiEnCours()) return;
 
     this.erreurAjout.set('');
-    const { etablissementId, parcoursId, anneeDebut, anneeFin, commentaire } = this.formulaire.getRawValue();
-    if (this.formulaire.invalid || etablissementId === null || anneeDebut === null) {
+    const {
+      type, etablissementId, parcoursId, intituleDiplome, etablissementLibre, anneeDebut, anneeFin, commentaire,
+    } = this.formulaire.getRawValue();
+    if (this.formulaire.invalid || anneeDebut === null) {
       this.formulaire.markAllAsTouched();
       return;
     }
@@ -90,10 +113,12 @@ export class FormationsProfil implements OnInit {
       return;
     }
 
+    const champsDiplome = type === 'MIAGE'
+      ? { etablissementId, parcoursId }
+      : { intituleDiplome: intituleDiplome.trim(), etablissementLibre: etablissementLibre.trim() };
     this.envoiEnCours.set(true);
     this.utilisateurService.ajouterFormation(this.userId, {
-      etablissementId,
-      parcoursId,
+      ...champsDiplome,
       anneeDebut,
       anneeFin,
       commentaire: commentaire.trim() || null,
