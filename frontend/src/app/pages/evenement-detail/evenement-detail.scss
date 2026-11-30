@@ -159,3 +159,56 @@
       "description";
   }
 }
+
+// --- Actions de l'organisateur / admin ----------------------------------------
+.entete-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.actions-gestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avertissement {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fde8e8;
+  color: #a12a2a;
+  font-size: 0.88rem;
+}
+
+// --- Liste des participants -----------------------------------------------------
+.liste-participants {
+  grid-column: 1 / -1;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  app-lien-profil {
+    width: 100%;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--fond);
+    font-size: 0.9rem;
+  }
+}

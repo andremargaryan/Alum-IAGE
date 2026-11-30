@@ -1,9 +1,10 @@
 import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
+import { LienProfil } from '../../composants/lien-profil/lien-profil';
 import { teinteCategorie } from '../../modeles/categories';
 import { Commentaire, Sujet } from '../../modeles/forum';
 import { datePublication, initiales, initialesDepuisNom, messageErreur, teinteAvatar } from '../../outils/format';
@@ -12,7 +13,7 @@ import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-forum-detail',
-  imports: [ReactiveFormsModule, RouterLink, Avatar],
+  imports: [ReactiveFormsModule, RouterLink, Avatar, LienProfil],
   templateUrl: './forum-detail.html',
   styleUrl: './forum-detail.scss',
 })
@@ -22,6 +23,7 @@ export class ForumDetail implements OnInit, OnDestroy {
   private forumService = inject(ForumService);
   private session = inject(SessionService);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
   sujet = signal<Sujet | null>(null);
   commentaires = signal<Commentaire[]>([]);
@@ -29,6 +31,8 @@ export class ForumDetail implements OnInit, OnDestroy {
   erreur = signal('');
   envoiEnCours = signal(false);
   erreurCommentaire = signal('');
+  confirmationSuppression = signal(false);
+  suppressionEnCours = signal(false);
 
   formulaire = this.fb.nonNullable.group({
     texte: ['', [Validators.required, Validators.maxLength(2000)]],
@@ -130,6 +134,30 @@ export class ForumDetail implements OnInit, OnDestroy {
       error: (erreur) => {
         if (requetesSujet.closed) return;
         this.erreurCommentaire.set(messageErreur(erreur, 'Suppression impossible.'));
+      },
+    });
+  }
+
+  // Le sujet peut être supprimé (archivé) par son auteur ou un admin.
+  peutSupprimerSujet(): boolean {
+    const moi = this.session.utilisateur();
+    const sujet = this.sujet();
+    return !!moi && !!sujet && (moi.userId === sujet.auteurId || moi.role === 'ADMIN');
+  }
+
+  // DELETE /api/posts/{id} : deux clics (demander puis confirmer)
+  supprimerSujet(): void {
+    if (!this.confirmationSuppression()) {
+      this.confirmationSuppression.set(true);
+      return;
+    }
+    this.suppressionEnCours.set(true);
+    this.forumService.supprimer(this.sujetId).subscribe({
+      next: () => this.router.navigate(['/forum']),
+      error: (erreur) => {
+        this.erreurCommentaire.set(messageErreur(erreur, 'Le sujet n’a pas pu être supprimé.'));
+        this.suppressionEnCours.set(false);
+        this.confirmationSuppression.set(false);
       },
     });
   }

@@ -48,4 +48,9 @@ export class ForumService {
   supprimerCommentaire(commentaireId: number): Observable<void> {
     return this.http.delete<void>(`/api/posts/comments/${commentaireId}`);
   }
+
+  // DELETE /api/posts/{id} : le sujet est archivé, par son auteur ou un admin
+  supprimer(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/posts/${id}`);
+  }
 }

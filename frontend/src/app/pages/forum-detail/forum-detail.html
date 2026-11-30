@@ -10,9 +10,11 @@
 } @else if (sujet(); as sujet) {
   <article class="carte fil">
     <header class="auteur">
-      <app-avatar [initiales]="initialesDepuisNom(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" />
+      <app-lien-profil [userId]="sujet.auteurId">
+        <app-avatar [initiales]="initialesDepuisNom(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" />
+      </app-lien-profil>
       <div>
-        <p class="nom">{{ sujet.auteurNom }}</p>
+        <p class="nom"><app-lien-profil [userId]="sujet.auteurId">{{ sujet.auteurNom }}</app-lien-profil></p>
         <p class="quand">{{ datePublication(sujet.createdAt) }}</p>
       </div>
       <span class="badge teinte-{{ teinte() }}">{{ sujet.categorieLibelle }}</span>
@@ -20,6 +22,20 @@
 
     <h2 class="titre">{{ sujet.titre }}</h2>
     <p class="message">{{ sujet.description }}</p>
+
+    @if (peutSupprimerSujet()) {
+      <div class="gestion-sujet">
+        @if (confirmationSuppression()) {
+          <span>Supprimer ce sujet du forum ?</span>
+          <button class="bouton bouton-danger" type="button" [disabled]="suppressionEnCours()" (click)="supprimerSujet()">
+            {{ suppressionEnCours() ? 'Suppression…' : 'Confirmer' }}
+          </button>
+          <button class="bouton bouton-discret" type="button" (click)="confirmationSuppression.set(false)">Garder</button>
+        } @else {
+          <button class="lien-texte lien-danger" type="button" (click)="supprimerSujet()">Supprimer le sujet</button>
+        }
+      </div>
+    }
 
     <button class="bouton-like" type="button" [class.aime]="sujet.likeParMoi" (click)="aimer()">
       <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg>
@@ -35,14 +51,16 @@
 
       @for (commentaire of commentaires(); track commentaire.id) {
         <div class="commentaire">
-          <app-avatar
-            [initiales]="initiales(commentaire.auteurPrenom, commentaire.auteurNom)"
-            [teinte]="teinteAvatar(commentaire.auteurId)"
-            taille="petit"
-          />
+          <app-lien-profil [userId]="commentaire.auteurId">
+            <app-avatar
+              [initiales]="initiales(commentaire.auteurPrenom, commentaire.auteurNom)"
+              [teinte]="teinteAvatar(commentaire.auteurId)"
+              taille="petit"
+            />
+          </app-lien-profil>
           <div class="commentaire-corps">
             <p class="commentaire-entete">
-              <strong>{{ commentaire.auteurPrenom }} {{ commentaire.auteurNom }}</strong>
+              <strong><app-lien-profil [userId]="commentaire.auteurId">{{ commentaire.auteurPrenom }} {{ commentaire.auteurNom }}</app-lien-profil></strong>
               <span class="quand">{{ datePublication(commentaire.createdAt) }}</span>
               @if (peutSupprimer(commentaire)) {
                 <button class="lien-texte lien-danger" type="button" (click)="supprimer(commentaire)">Supprimer</button>

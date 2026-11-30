@@ -100,3 +100,11 @@
     width: 100%;
   }
 }
+
+.gestion-sujet {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 0.88rem;
+}

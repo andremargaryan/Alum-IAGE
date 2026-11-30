@@ -18,6 +18,8 @@ export class SessionService {
   readonly estConnecte = computed(() => this.utilisateur() !== null);
 
   // Seuls les organisateurs et les admins peuvent créer un événement (règle du backend).
+  readonly estAdmin = computed(() => this.utilisateur()?.role === 'ADMIN');
+
   readonly peutCreerEvenement = computed(() => {
     const role = this.utilisateur()?.role;
     return role === 'ORGANISATEUR' || role === 'ADMIN';

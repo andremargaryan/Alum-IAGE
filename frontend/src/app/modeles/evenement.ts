@@ -37,3 +37,9 @@ export interface MonInscription {
   statut: 'INSCRIT' | 'EN_ATTENTE' | 'DESINSCRIT' | null;
   rang: number | null;
 }
+
+// GET /api/events/{id}/inscriptions : les inscrits (avec leur id pour ouvrir leur profil) et la taille de la file
+export interface Participants {
+  participants: { userId: number; nom: string; prenom: string }[];
+  nombreEnAttente: number;
+}
