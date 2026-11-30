@@ -27,8 +27,24 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.CREATED)                       // 201
     public ExperienceResponseDto addExperience(@RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
                                                @PathVariable("userId") Integer userId,
-                                               @RequestBody ExperienceDto dto) {
+                                               @Valid @RequestBody ExperienceDto dto) {
         return profileService.addExperience(moi.userId(), userId, dto);
+    }
+
+    @PutMapping("/experiences/{experienceId}")
+    public ExperienceResponseDto updateExperience(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("experienceId") Integer experienceId,
+            @Valid @RequestBody ExperienceDto dto) {
+        return profileService.updateExperience(moi.userId(), userId, experienceId, dto);
+    }
+
+    @DeleteMapping("/experiences/{experienceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteExperience(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("experienceId") Integer experienceId) {
+        profileService.deleteExperience(moi.userId(), userId, experienceId);
     }
 
     @GetMapping("/experiences")                               // 200
@@ -42,6 +58,22 @@ public class ProfileController {
                                              @PathVariable("userId") Integer userId,
                                              @Valid @RequestBody FormationDto dto) {
         return profileService.addFormation(moi.userId(), userId, dto);
+    }
+
+    @PutMapping("/formations/{formationId}")
+    public FormationResponseDto updateFormation(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("formationId") Integer formationId,
+            @Valid @RequestBody FormationDto dto) {
+        return profileService.updateFormation(moi.userId(), userId, formationId, dto);
+    }
+
+    @DeleteMapping("/formations/{formationId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteFormation(
+            @RequestAttribute(JwtInterceptor.UTILISATEUR) UtilisateurConnecte moi,
+            @PathVariable("userId") Integer userId, @PathVariable("formationId") Integer formationId) {
+        profileService.deleteFormation(moi.userId(), userId, formationId);
     }
 
     @GetMapping("/formations")                                // 200

@@ -42,19 +42,40 @@ public class ProfileService {
     @Transactional
     public ExperienceResponseDto addExperience(Integer acteurId, Integer userId, ExperienceDto dto) {
         User user = autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
+        Experience experience = new Experience();
+        experience.setUser(user);
+        renseignerExperience(experience, dto);
+        return ExperienceResponseDto.from(experienceRepository.save(experience));
+    }
+
+    @Transactional
+    public ExperienceResponseDto updateExperience(Integer acteurId, Integer userId, Integer experienceId, ExperienceDto dto) {
+        Experience experience = trouverExperienceModifiable(acteurId, userId, experienceId);
+        renseignerExperience(experience, dto);
+        return ExperienceResponseDto.from(experience);
+    }
+
+    @Transactional
+    public void deleteExperience(Integer acteurId, Integer userId, Integer experienceId) {
+        experienceRepository.delete(trouverExperienceModifiable(acteurId, userId, experienceId));
+    }
+
+    private Experience trouverExperienceModifiable(Integer acteurId, Integer userId, Integer experienceId) {
+        autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
+        return experienceRepository.findByIdAndUser_Id(experienceId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expérience introuvable."));
+    }
+
+    private void renseignerExperience(Experience experience, ExperienceDto dto) {
         verifierTexteObligatoire(dto.getEntreprise(), "entreprise");
         verifierTexteObligatoire(dto.getPoste(), "poste");
         verifierAnnees(dto.getAnneeDebut(), dto.getAnneeFin());
 
-        Experience experience = new Experience();
-        experience.setUser(user);
         experience.setEntreprise(dto.getEntreprise());
         experience.setPoste(dto.getPoste());
         experience.setAnneeDebut(dto.getAnneeDebut());
         experience.setAnneeFin(dto.getAnneeFin());
         experience.setCommentaire(dto.getCommentaire());
-
-        return ExperienceResponseDto.from(experienceRepository.save(experience));
     }
 
     @Transactional(readOnly = true)
@@ -70,16 +91,40 @@ public class ProfileService {
     @Transactional
     public FormationResponseDto addFormation(Integer acteurId, Integer userId, FormationDto dto) {
         User user = autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
-        verifierAnnees(dto.getAnneeDebut(), dto.getAnneeFin());
-
         Formation formation = new Formation();
         formation.setUser(user);
+        renseignerFormation(formation, dto);
+        return FormationResponseDto.from(formationRepository.save(formation));
+    }
+
+    @Transactional
+    public FormationResponseDto updateFormation(Integer acteurId, Integer userId, Integer formationId, FormationDto dto) {
+        Formation formation = trouverFormationModifiable(acteurId, userId, formationId);
+        renseignerFormation(formation, dto);
+        return FormationResponseDto.from(formation);
+    }
+
+    @Transactional
+    public void deleteFormation(Integer acteurId, Integer userId, Integer formationId) {
+        formationRepository.delete(trouverFormationModifiable(acteurId, userId, formationId));
+    }
+
+    private Formation trouverFormationModifiable(Integer acteurId, Integer userId, Integer formationId) {
+        autorisationProfil.exigerTitulaireDuParcours(acteurId, userId);
+        return formationRepository.findByIdAndUser_Id(formationId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formation introuvable."));
+    }
+
+    private void renseignerFormation(Formation formation, FormationDto dto) {
+        verifierAnnees(dto.getAnneeDebut(), dto.getAnneeFin());
         formation.setAnneeDebut(dto.getAnneeDebut());
         formation.setAnneeFin(dto.getAnneeFin());
         formation.setCommentaire(dto.getCommentaire());
 
         if (dto.getEtablissementId() != null) {
             renseignerCursusMiage(formation, dto);
+            formation.setIntituleDiplome(null);
+            formation.setEtablissementLibre(null);
         } else {
             if (dto.getParcoursId() != null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -87,11 +132,11 @@ public class ProfileService {
             }
             verifierTexteObligatoire(dto.getIntituleDiplome(), "intitulé du diplôme");
             verifierTexteObligatoire(dto.getEtablissementLibre(), "école ou université");
+            formation.setEtablissement(null);
+            formation.setParcours(null);
             formation.setIntituleDiplome(dto.getIntituleDiplome().strip());
             formation.setEtablissementLibre(dto.getEtablissementLibre().strip());
         }
-
-        return FormationResponseDto.from(formationRepository.save(formation));
     }
 
     private void renseignerCursusMiage(Formation formation, FormationDto dto) {
