@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @Builder
@@ -12,9 +13,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AuthResponseDto {
     // Jeton JWT à renvoyer dans l'en-tête "Authorization: Bearer <token>" de chaque requête suivante
+    @ToString.Exclude
     private String token;
     // Durée de validité du jeton, en minutes
     private Long expireDansMinutes;
+    private boolean resterConnecte;
     private Integer userId;
     private String nom;
     private String prenom;

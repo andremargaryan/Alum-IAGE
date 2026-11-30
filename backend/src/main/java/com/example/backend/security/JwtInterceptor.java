@@ -50,11 +50,13 @@ public class JwtInterceptor implements HandlerInterceptor {
         }
     }
 
-    // Les seules routes accessibles sans être connecté : se connecter et créer son compte
+    // La création de compte et les routes d'authentification n'exigent pas de JWT d'accès.
     private boolean estRoutePublique(HttpServletRequest request) {
         String methode = request.getMethod();
         String chemin = request.getRequestURI();
-        return ("POST".equals(methode) && "/api/auth/login".equals(chemin))
-                || ("POST".equals(methode) && "/users".equals(chemin));
+        return "POST".equals(methode) && switch (chemin) {
+            case "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/users" -> true;
+            default -> false;
+        };
     }
 }

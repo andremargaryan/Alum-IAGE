@@ -19,4 +19,6 @@ public class LoginRequestDto {
     @NotBlank(message = "Le mot de passe est obligatoire")
     @ToString.Exclude
     private String motDePasse;
+
+    private Boolean resterConnecte;
 }

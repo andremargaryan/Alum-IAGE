@@ -15,6 +15,7 @@ services:
       SPRING_ARTEMIS_PASSWORD: ${ARTEMIS_PASSWORD:-artemis}
       # Clé JWT lue dans le fichier .env (voir .env.example). Sans elle, docker compose refuse de démarrer.
       JWT_SECRET: ${JWT_SECRET:?Variable JWT_SECRET manquante - copiez .env.example en .env et remplissez-la}
+      AUTH_REFRESH_DAYS: ${AUTH_REFRESH_DAYS:-7}
     depends_on:
       mysql:
         condition: service_healthy

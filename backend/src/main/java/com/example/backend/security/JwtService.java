@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -36,15 +37,21 @@ public class JwtService {
         this.dureeMinutes = dureeMinutes;
     }
 
-    public String genererJeton(User user) {
-        Instant maintenant = Instant.now();
-        return Jwts.builder()
+    public JetonAcces genererJeton(User user, Instant expireAuPlusTard) {
+        Instant maintenant = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant expiration = maintenant.plus(dureeMinutes, ChronoUnit.MINUTES);
+        if (expireAuPlusTard != null && expireAuPlusTard.isBefore(expiration)) {
+            expiration = expireAuPlusTard;
+        }
+        String valeur = Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("role", user.getRole().name())
                 .issuedAt(Date.from(maintenant))
-                .expiration(Date.from(maintenant.plus(dureeMinutes, ChronoUnit.MINUTES)))
+                .expiration(Date.from(expiration))
                 .signWith(cle)
                 .compact();
+        long secondes = Duration.between(maintenant, expiration).toSeconds();
+        return new JetonAcces(valeur, (secondes + 59) / 60);
     }
 
     // Lève une JwtException si le jeton est faux, modifié ou expiré (gérée par JwtInterceptor)
@@ -59,7 +66,5 @@ public class JwtService {
                 Role.valueOf(contenu.get("role", String.class)));
     }
 
-    public long getDureeMinutes() {
-        return dureeMinutes;
-    }
+    public record JetonAcces(String valeur, long dureeMinutes) {}
 }
