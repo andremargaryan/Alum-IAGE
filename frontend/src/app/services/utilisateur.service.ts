@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Experience, Formation, NouvelleExperience, NouvelleFormation, Utilisateur } from '../modeles/utilisateur';
+import { Experience, Formation, InformationsProfil, NouvelleExperience, NouvelleFormation, Utilisateur } from '../modeles/utilisateur';
 
 @Injectable({ providedIn: 'root' })
 export class UtilisateurService {
@@ -14,6 +14,10 @@ export class UtilisateurService {
 
   consulter(userId: number): Observable<Utilisateur> {
     return this.http.get<Utilisateur>(`/users/${userId}`);
+  }
+
+  modifierMonProfil(informations: InformationsProfil): Observable<Utilisateur> {
+    return this.http.patch<Utilisateur>('/users/me/profil', informations);
   }
 
   // GET /api/users/{id}/experiences

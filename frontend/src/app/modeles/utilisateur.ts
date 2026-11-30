@@ -12,6 +12,12 @@ export interface Utilisateur {
   createdAt: string;
 }
 
+export interface InformationsProfil {
+  prenom: string;
+  nom: string;
+  ville: string;
+}
+
 // POST /users (UserRegistrationDto)
 export interface NouvelUtilisateur {
   prenom: string;

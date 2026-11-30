@@ -1,5 +1,6 @@
 package com.example.backend.service;
 
+import com.example.backend.dto.InformationsProfilDto;
 import com.example.backend.dto.PreferencesUtilisateurDto;
 import com.example.backend.dto.UserRegistrationDto;
 import com.example.backend.dto.UserResponseDto;
@@ -99,6 +100,16 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Compte inconnu ou inactif."));
         utilisateur.setNotificationsActives(preferences.notificationsActives());
         return new PreferencesUtilisateurDto(utilisateur.isNotificationsActives());
+    }
+
+    @Transactional
+    public UserResponseDto modifierMonProfil(Integer userId, InformationsProfilDto informations) {
+        User utilisateur = autorisationProfil.compteActif(userId);
+        utilisateur.setPrenom(informations.prenom().strip());
+        utilisateur.setNom(informations.nom().strip());
+        String ville = informations.ville();
+        utilisateur.setVille(ville == null || ville.isBlank() ? null : ville.strip());
+        return toResponseDto(utilisateur);
     }
 
     @Transactional

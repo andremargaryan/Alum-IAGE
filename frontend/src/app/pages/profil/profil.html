@@ -16,21 +16,7 @@
       @if (posteActuel(); as poste) {
         <p class="poste-actuel">{{ poste.poste }} chez {{ poste.entreprise }}</p>
       }
-      <h2>Informations personnelles</h2>
-      <dl class="informations">
-        <div>
-          <dt>Prénom</dt>
-          <dd>{{ utilisateur.prenom }}</dd>
-        </div>
-        <div>
-          <dt>Nom</dt>
-          <dd>{{ utilisateur.nom }}</dd>
-        </div>
-        <div>
-          <dt>Ville</dt>
-          <dd>{{ utilisateur.ville || 'Non renseignée' }}</dd>
-        </div>
-      </dl>
+      <app-informations-personnelles [utilisateur]="utilisateur" (profilModifie)="actualiserProfil($event)" />
     </div>
   </section>
 

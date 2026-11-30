@@ -10,10 +10,11 @@ import { NotificationService } from '../../services/notification.service';
 import { SessionService } from '../../services/session.service';
 import { UtilisateurService } from '../../services/utilisateur.service';
 import { FormationsProfil } from './formations-profil';
+import { InformationsPersonnelles } from './informations-personnelles/informations-personnelles';
 
 @Component({
   selector: 'app-profil',
-  imports: [ActionsParcours, Avatar, NgTemplateOutlet, ReactiveFormsModule, RouterLink, FormationsProfil],
+  imports: [ActionsParcours, Avatar, NgTemplateOutlet, ReactiveFormsModule, RouterLink, FormationsProfil, InformationsPersonnelles],
   templateUrl: './profil.html',
   styleUrls: ['./profil.scss', './parcours-profil.scss'],
 })
@@ -74,6 +75,15 @@ export class Profil implements OnInit {
     });
     this.chargerExperiences(utilisateur.userId);
     this.chargerPreferences();
+  }
+
+  actualiserProfil(profil: Utilisateur): void {
+    this.profil.set(profil);
+    const session = this.session.utilisateur();
+    if (session?.userId === profil.id) {
+      const { prenom, nom, ville } = profil;
+      this.session.actualiser({ ...session, prenom, nom, ville });
+    }
   }
 
   chargerPreferences(): void {
