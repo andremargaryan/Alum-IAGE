@@ -1,4 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { MembreAdmin } from '../../modeles/admin';
 import { messageErreur } from '../../outils/format';
 import { AdminService } from '../../services/admin.service';
@@ -20,6 +22,8 @@ type Onglet = 'membres' | 'roles' | 'statistiques' | 'journal';
 })
 export class Admin implements OnInit {
   private adminService = inject(AdminService);
+  private route = inject(ActivatedRoute);
+  private destruction = inject(DestroyRef);
 
   onglets: { id: Onglet; libelle: string }[] = [
     { id: 'membres', libelle: 'Membres' },
@@ -28,12 +32,19 @@ export class Admin implements OnInit {
     { id: 'journal', libelle: 'Journal' },
   ];
   onglet = signal<Onglet>('membres');
+  membreCible = signal<number | null>(null);
 
   membres = signal<MembreAdmin[]>([]);
   chargement = signal(true);
   erreur = signal('');
 
   ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destruction)).subscribe((parametres) => {
+      const id = Number(parametres.get('membre'));
+      const cible = Number.isSafeInteger(id) && id > 0 ? id : null;
+      this.membreCible.set(cible);
+      if (cible !== null) this.onglet.set('membres');
+    });
     this.charger();
   }
 

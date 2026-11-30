@@ -106,9 +106,14 @@
     font-size: 1.25rem;
   }
 
-  .bouton {
-    margin-top: 12px;
-  }
+}
+
+.actions-profil {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .sous-titre {

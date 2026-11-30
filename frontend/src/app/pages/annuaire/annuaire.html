@@ -52,7 +52,12 @@
           <p class="sous-titre">{{ poste.poste }} chez {{ poste.entreprise }}</p>
         }
         <p class="detail">{{ membre.ville ?? 'Ville non renseignée' }}</p>
-        <a class="bouton bouton-plein" [href]="'mailto:' + membre.email">Envoyer un email</a>
+        <div class="actions-profil">
+          <a class="bouton bouton-plein" [href]="'mailto:' + membre.email">Envoyer un email</a>
+          @if (estAdmin()) {
+            <a class="bouton bouton-doux" routerLink="/admin" [queryParams]="{ membre: membre.id }">Voir dans l’administration</a>
+          }
+        </div>
       </div>
 
       @if (chargementProfil()) {

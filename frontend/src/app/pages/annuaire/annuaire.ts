@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, skip, Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
 import { Experience, Formation, Utilisateur } from '../../modeles/utilisateur';
@@ -10,13 +10,14 @@ import { UtilisateurService } from '../../services/utilisateur.service';
 
 @Component({
   selector: 'app-annuaire',
-  imports: [FormsModule, Avatar],
+  imports: [FormsModule, Avatar, RouterLink],
   templateUrl: './annuaire.html',
   styleUrl: './annuaire.scss',
 })
 export class Annuaire implements OnInit, OnDestroy {
   private utilisateurService = inject(UtilisateurService);
   private session = inject(SessionService);
+  estAdmin = this.session.estAdmin;
   private route = inject(ActivatedRoute);
   private requeteProfil?: Subscription;
   private requeteMembres?: Subscription;
