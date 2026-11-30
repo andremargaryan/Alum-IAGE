@@ -6,6 +6,7 @@ import { Observable, Subscription } from 'rxjs';
 import { ActionsInscription } from '../../composants/actions-inscription/actions-inscription';
 import { Avatar } from '../../composants/avatar/avatar';
 import { LienProfil } from '../../composants/lien-profil/lien-profil';
+import { LienRetour } from '../../composants/lien-retour/lien-retour';
 import { teinteCategorie } from '../../modeles/categories';
 import { Evenement, MonInscription, Participants } from '../../modeles/evenement';
 import { initiales, messageErreur, teinteAvatar } from '../../outils/format';
@@ -14,7 +15,7 @@ import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-evenement-detail',
-  imports: [DatePipe, RouterLink, ActionsInscription, Avatar, LienProfil],
+  imports: [DatePipe, RouterLink, ActionsInscription, Avatar, LienProfil, LienRetour],
   templateUrl: './evenement-detail.html',
   styleUrl: './evenement-detail.scss',
 })

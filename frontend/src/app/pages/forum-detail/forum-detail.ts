@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Avatar } from '../../composants/avatar/avatar';
 import { LienProfil } from '../../composants/lien-profil/lien-profil';
+import { LienRetour } from '../../composants/lien-retour/lien-retour';
 import { teinteCategorie } from '../../modeles/categories';
 import { Commentaire, Sujet } from '../../modeles/forum';
 import { datePublication, initiales, initialesDepuisNom, messageErreur, teinteAvatar } from '../../outils/format';
@@ -13,7 +14,7 @@ import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-forum-detail',
-  imports: [ReactiveFormsModule, RouterLink, Avatar, LienProfil],
+  imports: [ReactiveFormsModule, RouterLink, Avatar, LienProfil, LienRetour],
   templateUrl: './forum-detail.html',
   styleUrl: './forum-detail.scss',
 })

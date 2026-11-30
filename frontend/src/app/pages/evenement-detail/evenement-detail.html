@@ -1,5 +1,5 @@
 <div class="fiche-evenement">
-  <a class="lien-texte retour" routerLink="/evenements">← Retour aux événements</a>
+  <app-lien-retour destination="/evenements">Retour aux événements</app-lien-retour>
 
   @if (evenement(); as fiche) {
     <header class="carte entete-evenement accent-{{ teinteCategorie(fiche.categorieId) }}">
