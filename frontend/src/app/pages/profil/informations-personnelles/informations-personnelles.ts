@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActionsParcours } from '../../../composants/actions-parcours/actions-parcours';
 import { Utilisateur } from '../../../modeles/utilisateur';
 import { messageErreur } from '../../../outils/format';
 import { UtilisateurService } from '../../../services/utilisateur.service';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ActionsParcours],
   selector: 'app-informations-personnelles',
   styleUrl: './informations-personnelles.scss',
   templateUrl: './informations-personnelles.html',

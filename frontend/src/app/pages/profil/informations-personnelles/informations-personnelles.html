@@ -1,7 +1,8 @@
 <div class="entete-informations">
   <h2>Informations personnelles</h2>
   @if (!edition()) {
-    <button class="bouton bouton-doux bouton-petit" type="button" (click)="modifier()">Modifier</button>
+    <app-actions-parcours libelle="mes informations personnelles" [suppressionAutorisee]="false"
+      (modifier)="modifier()" />
   }
 </div>
 

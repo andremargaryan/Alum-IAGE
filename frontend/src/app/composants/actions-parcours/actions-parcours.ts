@@ -8,6 +8,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class ActionsParcours {
   @Input({ required: true }) libelle!: string;
   @Input() desactive = false;
+  @Input() suppressionAutorisee = true;
   @Input() suppressionEnCours = false;
   @Input() erreur = '';
 
