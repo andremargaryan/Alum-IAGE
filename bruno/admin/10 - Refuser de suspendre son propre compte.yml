@@ -1,0 +1,39 @@
+info:
+  name: 10 - Refuser de suspendre son propre compte
+  type: http
+  seq: 10
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/admin/membres/1/statut"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{jetonAdmin}}"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "statut": "SUSPENDU"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statut HTTP 409", function () {
+            expect(res.getStatus()).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: ""

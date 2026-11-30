@@ -1,0 +1,40 @@
+info:
+  name: 04 - Lister les membres avec leur activité
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/admin/membres"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{jetonAdmin}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statut HTTP 200", function () {
+            expect(res.getStatus()).to.equal(200);
+        });
+        
+        test("Chaque membre a son rôle, son statut et son activité, jamais son mot de passe", function () {
+            const hugo = res.getBody().find(m => m.id === 3);
+            expect(hugo.role).to.be.oneOf(["ETUDIANT", "ORGANISATEUR", "ADMIN"]);
+            expect(hugo).to.have.property("inscriptions");
+            expect(hugo).to.have.property("evenementsOrganises");
+            expect(hugo).to.not.have.property("motDePasse");
+            expect(res.getBody().every(m => m.statut !== "SUPPRIME")).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Comptes actifs et suspendus, avec le nombre d’événements, sujets, commentaires et inscriptions."

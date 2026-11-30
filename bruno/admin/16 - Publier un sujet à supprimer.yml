@@ -1,0 +1,42 @@
+info:
+  name: 16 - Publier un sujet à supprimer
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/posts"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{jetonHugo}}"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "titre": "Sujet de test à supprimer",
+        "description": "Ce sujet sera archivé par l'admin.",
+        "categorieId": 7
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statut HTTP 201", function () {
+            expect(res.getStatus()).to.equal(201);
+            bru.setVar("sujetASupprimer", res.getBody().id);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: ""

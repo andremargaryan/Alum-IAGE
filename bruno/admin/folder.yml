@@ -1,0 +1,13 @@
+info:
+  name: Admin - Rôles, membres et événements
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit
+
+docs: |-
+  Espace administrateur (/api/admin) et gestion des événements par leur organisateur.
+  Comptes des données de départ, mot de passe "password" : admin@alumni.test (ADMIN),
+  lea@alumni.test (ORGANISATEUR) et hugo@alumni.test (ETUDIANT, id 3).
+  Le dossier remet Hugo étudiant à la fin : il peut être rejoué.

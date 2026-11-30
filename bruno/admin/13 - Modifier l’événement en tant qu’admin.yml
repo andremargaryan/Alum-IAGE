@@ -1,0 +1,47 @@
+info:
+  name: 13 - Modifier l’événement en tant qu’admin
+  type: http
+  seq: 13
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/events/{{evenementHugo}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{jetonAdmin}}"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "titre": "Atelier Bruno modifié par l'admin",
+        "description": "Capacité passée à 5 places.",
+        "categorieId": 4,
+        "dateEvenement": "2030-05-21T18:30:00",
+        "lieu": "Salle de test",
+        "adresse": "1 place de l'admin, 75013 Paris",
+        "capaciteMax": 5
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statut HTTP 200 et contenu modifié", function () {
+            expect(res.getStatus()).to.equal(200);
+            expect(res.getBody().titre).to.equal("Atelier Bruno modifié par l'admin");
+            expect(res.getBody().capaciteMax).to.equal(5);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: ""
