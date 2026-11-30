@@ -18,6 +18,13 @@ export interface InformationsProfil {
   ville: string;
 }
 
+export interface ApercuProfil {
+  prenom: string;
+  nom: string;
+  ville: string | null;
+  detail: string | null;
+}
+
 // POST /users (UserRegistrationDto)
 export interface NouvelUtilisateur {
   prenom: string;

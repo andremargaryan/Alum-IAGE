@@ -1,0 +1,22 @@
+<a #lien class="lien-profil" routerLink="/annuaire" [queryParams]="{ membre: userId }"
+   [attr.aria-label]="libelle || null" [attr.aria-describedby]="apercu() ? idApercu : null"
+   (focus)="auFocus()" (blur)="aLaPerteDuFocus()" (click)="fermer(); $event.stopPropagation()">
+  <ng-content />
+</a>
+
+<span #fenetre popover="auto" role="tooltip" class="apercu-profil" [id]="idApercu" (toggle)="aLaFermeture()">
+  @if (apercu(); as profil) {
+    <span class="apercu-contenu">
+      <app-avatar [initiales]="initiales(profil.prenom, profil.nom)" [teinte]="teinteAvatar(userId)" aria-hidden="true" />
+      <span class="apercu-texte">
+        <strong>{{ profil.prenom }} {{ profil.nom }}</strong>
+        @if (profil.detail) { <span>{{ profil.detail }}</span> }
+        @if (profil.ville) { <span class="apercu-ville">{{ profil.ville }}</span> }
+      </span>
+    </span>
+  } @else if (erreur()) {
+    Aperçu indisponible.
+  } @else {
+    Chargement de l’aperçu…
+  }
+</span>

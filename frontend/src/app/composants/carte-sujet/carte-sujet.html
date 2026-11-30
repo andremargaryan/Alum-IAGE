@@ -1,7 +1,7 @@
 <article class="carte carte-sujet">
   <header class="auteur">
-    <app-lien-profil [userId]="sujet.auteurId">
-      <app-avatar [initiales]="initiales(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" taille="petit" />
+    <app-lien-profil [userId]="sujet.auteurId" [libelle]="'Voir le profil de ' + sujet.auteurNom">
+      <app-avatar [initiales]="initiales(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" taille="petit" aria-hidden="true" />
     </app-lien-profil>
     <div>
       <p class="nom"><app-lien-profil [userId]="sujet.auteurId">{{ sujet.auteurNom }}</app-lien-profil>@if (estMonSujet) { <span class="moi">(moi)</span>}</p>

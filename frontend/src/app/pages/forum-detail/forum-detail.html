@@ -10,8 +10,8 @@
 } @else if (sujet(); as sujet) {
   <article class="carte fil">
     <header class="auteur">
-      <app-lien-profil [userId]="sujet.auteurId">
-        <app-avatar [initiales]="initialesDepuisNom(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" />
+      <app-lien-profil [userId]="sujet.auteurId" [libelle]="'Voir le profil de ' + sujet.auteurNom">
+        <app-avatar [initiales]="initialesDepuisNom(sujet.auteurNom)" [teinte]="teinteAvatar(sujet.auteurId)" aria-hidden="true" />
       </app-lien-profil>
       <div>
         <p class="nom"><app-lien-profil [userId]="sujet.auteurId">{{ sujet.auteurNom }}</app-lien-profil></p>
@@ -51,11 +51,12 @@
 
       @for (commentaire of commentaires(); track commentaire.id) {
         <div class="commentaire">
-          <app-lien-profil [userId]="commentaire.auteurId">
+          <app-lien-profil [userId]="commentaire.auteurId" [libelle]="'Voir le profil de ' + commentaire.auteurPrenom + ' ' + commentaire.auteurNom">
             <app-avatar
               [initiales]="initiales(commentaire.auteurPrenom, commentaire.auteurNom)"
               [teinte]="teinteAvatar(commentaire.auteurId)"
               taille="petit"
+              aria-hidden="true"
             />
           </app-lien-profil>
           <div class="commentaire-corps">

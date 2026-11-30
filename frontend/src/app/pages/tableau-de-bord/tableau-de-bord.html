@@ -29,15 +29,17 @@
           <ul class="apercu-membres">
             @for (membre of membresVille().slice(0, 3); track membre.id) {
               <li>
-                <a routerLink="/annuaire" [queryParams]="{ membre: membre.id }">
-                  <app-avatar
-                    [initiales]="initiales(membre.prenom, membre.nom)"
-                    [teinte]="teinteAvatar(membre.id)"
-                    taille="petit"
-                    aria-hidden="true"
-                  />
-                  {{ membre.prenom }} {{ membre.nom }}
-                </a>
+                <app-lien-profil [userId]="membre.id">
+                  <span class="pastille-membre">
+                    <app-avatar
+                      [initiales]="initiales(membre.prenom, membre.nom)"
+                      [teinte]="teinteAvatar(membre.id)"
+                      taille="petit"
+                      aria-hidden="true"
+                    />
+                    {{ membre.prenom }} {{ membre.nom }}
+                  </span>
+                </app-lien-profil>
               </li>
             }
           </ul>

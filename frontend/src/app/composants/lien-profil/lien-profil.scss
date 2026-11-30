@@ -1,0 +1,50 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.lien-profil {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 10px;
+
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  &:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+}
+
+.apercu-profil {
+  // Le lien fourni à showPopover sert de point d’ancrage.
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  position-visibility: anchors-visible;
+  margin: 0;
+  width: min(17rem, calc(100vw - 16px));
+  padding: 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--carte);
+  color: var(--encre);
+  box-shadow: 0 8px 22px rgba(20, 20, 26, 0.15);
+  font-size: 0.85rem;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.apercu-contenu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.apercu-texte {
+  display: grid;
+  gap: 3px;
+}
+
+.apercu-ville { color: var(--texte-doux); }

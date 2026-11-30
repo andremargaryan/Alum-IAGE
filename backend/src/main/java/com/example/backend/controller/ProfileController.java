@@ -2,6 +2,7 @@ package com.example.backend.controller;
 
 import com.example.backend.dto.request.ExperienceDto;
 import com.example.backend.dto.request.FormationDto;
+import com.example.backend.dto.response.ApercuProfilDto;
 import com.example.backend.dto.response.ExperienceResponseDto;
 import com.example.backend.dto.response.FormationResponseDto;
 import com.example.backend.security.JwtInterceptor;
@@ -22,6 +23,11 @@ import java.util.List;
 public class ProfileController {
 
     private final ProfileService profileService;
+
+    @GetMapping("/apercu")
+    public ApercuProfilDto apercu(@PathVariable("userId") Integer userId) {
+        return profileService.apercu(userId);
+    }
 
     @PostMapping("/experiences")
     @ResponseStatus(HttpStatus.CREATED)                       // 201

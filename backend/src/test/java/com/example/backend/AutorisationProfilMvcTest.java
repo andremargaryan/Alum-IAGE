@@ -152,6 +152,38 @@ class AutorisationProfilMvcTest {
     }
 
     @Test
+    void lapercuPrefereLePosteActuelPuisLaMiage() throws Exception {
+        Experience experience = new Experience();
+        experience.setId(7);
+        experience.setAnneeDebut((short) 2025);
+        experience.setEntreprise("Atelier");
+        experience.setPoste("Développement");
+        when(experiences.findByUserId(1)).thenReturn(List.of(experience));
+
+        mvc.perform(get("/api/users/1/apercu").header("Authorization", "Bearer membre"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.detail").value("Développement chez Atelier"))
+                .andExpect(jsonPath("$.email").doesNotExist());
+        verifyNoInteractions(formations);
+
+        experience.setAnneeFin((short) 2026);
+        Etablissement universite = new Etablissement();
+        universite.setNom("Université de Lille");
+        Formation miage = new Formation();
+        miage.setId(8);
+        miage.setAnneeDebut((short) 2024);
+        miage.setEtablissement(universite);
+        Formation autreDiplome = new Formation();
+        autreDiplome.setId(9);
+        autreDiplome.setAnneeDebut((short) 2026);
+        when(formations.findByUserId(1)).thenReturn(List.of(autreDiplome, miage));
+
+        mvc.perform(get("/api/users/1/apercu").header("Authorization", "Bearer membre"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.detail").value("Master MIAGE · Université de Lille"));
+    }
+
+    @Test
     void unAutreDiplomePeutEtreAjouteAvecSesLibelles() throws Exception {
         when(formations.save(any())).thenAnswer(requete -> requete.getArgument(0));
         String licence = """
