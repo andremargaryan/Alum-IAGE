@@ -28,7 +28,7 @@
       <ul class="liste-membres">
         @for (membre of membresAffiches(); track membre.id) {
           <li>
-            <button type="button" class="carte membre" [attr.id]="'membre-' + membre.id" [class.selectionne]="selection()?.id === membre.id" (click)="choisir(membre)">
+            <button type="button" class="carte membre" [attr.id]="'membre-' + membre.id" [class.selectionne]="selection()?.id === membre.id" (click)="ouvrirProfil(membre)">
               <app-avatar [initiales]="initiales(membre.prenom, membre.nom)" [teinte]="teinteAvatar(membre.id)" />
               <span class="membre-texte">
                 <strong>{{ membre.prenom }} {{ membre.nom }}@if (estMoi(membre)) { <em>(moi)</em>}</strong>
@@ -43,11 +43,12 @@
   </section>
 
   @if (selection(); as membre) {
-    <aside class="carte profil" [class.fiche-directe]="membre.id === membreDemande()">
+    <aside #ficheProfil class="carte profil" [class.fiche-directe]="membre.id === membreDemande()"
+           tabindex="0" aria-labelledby="annuaire-membre-nom">
       <div class="profil-bandeau"></div>
       <div class="profil-identite">
         <app-avatar [initiales]="initiales(membre.prenom, membre.nom)" [teinte]="teinteAvatar(membre.id)" taille="grand" />
-        <h2>{{ membre.prenom }} {{ membre.nom }}</h2>
+        <h2 id="annuaire-membre-nom">{{ membre.prenom }} {{ membre.nom }}</h2>
         @if (posteActuel(); as poste) {
           <p class="sous-titre">{{ poste.poste }} chez {{ poste.entreprise }}</p>
         }

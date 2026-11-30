@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnDestroy, OnInit, ViewChild, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
@@ -19,9 +19,11 @@ export class Annuaire implements OnInit, OnDestroy {
   private session = inject(SessionService);
   estAdmin = this.session.estAdmin;
   private route = inject(ActivatedRoute);
+  private injector = inject(Injector);
   private requeteProfil?: Subscription;
   private requeteMembres?: Subscription;
   private suiviAdresse?: Subscription;
+  @ViewChild('ficheProfil') ficheProfil?: ElementRef<HTMLElement>;
 
   membres = signal<Utilisateur[]>([]);
   recherche = signal('');
@@ -99,7 +101,7 @@ export class Annuaire implements OnInit, OnDestroy {
     this.villeChoisie.set(membre ? '' : ville ?? '');
     const profil = membre ?? this.membresAffiches()[0] ?? null;
     this.choisir(profil);
-    if (profil) this.faireDefilerVers(profil.id);
+    if (membre) this.faireDefilerVers(membre.id);
   }
 
   changerVille(ville: string): void {
@@ -110,10 +112,16 @@ export class Annuaire implements OnInit, OnDestroy {
     }
   }
 
+  ouvrirProfil(membre: Utilisateur): void {
+    this.choisir(membre);
+    if (this.petitEcran()) this.faireDefilerVers(membre.id);
+  }
+
   // GET /api/users/{id}/experiences et /formations pour le profil sélectionné
-  choisir(membre: Utilisateur | null): void {
+  private choisir(membre: Utilisateur | null): void {
     // Une réponse tardive ne doit pas remplir la fiche du membre suivant.
     this.requeteProfil?.unsubscribe();
+    if (membre?.id !== this.selection()?.id) this.ficheProfil?.nativeElement.scrollTo({ top: 0 });
     this.selection.set(membre);
     this.experiences.set([]);
     this.formations.set([]);
@@ -135,9 +143,20 @@ export class Annuaire implements OnInit, OnDestroy {
     });
   }
 
-  // La liste peut être longue : on amène le membre demandé à l'écran
+  private petitEcran(): boolean {
+    return window.matchMedia('(max-width: 1100px)').matches;
+  }
+
   private faireDefilerVers(membreId: number): void {
-    setTimeout(() => document.getElementById('membre-' + membreId)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    afterNextRender(() => {
+      if (this.selection()?.id !== membreId) return;
+
+      if (this.petitEcran()) {
+        this.ficheProfil?.nativeElement.scrollIntoView({ block: 'start' });
+      } else {
+        document.getElementById('membre-' + membreId)?.scrollIntoView({ block: 'nearest' });
+      }
+    }, { injector: this.injector });
   }
 
   estMoi(membre: Utilisateur): boolean {
